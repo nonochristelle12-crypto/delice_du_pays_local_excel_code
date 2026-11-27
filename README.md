@@ -111,6 +111,23 @@ cd Delices_du_pays_frontend && npm run build && npm run lint
 cd ../Delices_du_pays_backend && ./mvnw test
 ```
 
+Les tests unitaires passent sans base de données. En revanche, les tests de
+contexte (`BackendApplicationTests`, `RepositoryIntegrationTests`,
+`OpenApiDocumentationTest`, `VirtualThreadsTest`) démarrent l'application et
+ont besoin d'un MongoDB joignable — sinon ces 12 tests échouent alors que les
+267 autres passent. Avec la pile Docker lancée (port 27017 publié) :
+
+```bash
+docker run --rm \
+  -e TEST_MONGODB_URI="mongodb://admin:lesdelices2026@host.docker.internal:27017/delices_du_pays_test?authSource=admin" \
+  -v "$PWD:/app" -v ldp_m2_test:/root/.m2 -w /app \
+  maven:3.9-eclipse-temurin-21 mvn -B test
+```
+
+Sous Linux, ajouter `--add-host=host.docker.internal:host-gateway`. Les tests
+écrivent dans `delices_du_pays_test`, une base séparée : les données de
+l'application ne sont pas touchées. Résultat attendu : **279 tests, 0 échec**.
+
 Parcours à contrôler après un changement : `/t/3` → session → commande avec
 option → suivi `PENDING` → annulation → rechargement (session reprise) →
 appel serveur → apparition immédiate dans l'espace service (compte serveur) →
