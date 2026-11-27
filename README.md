@@ -12,6 +12,20 @@ appels serveur en salle.
 └── .env.example                variables de la pile Docker
 ```
 
+Le backend et le frontend sont **tous les deux conteneurisés**
+(`Delices_du_pays_backend/Dockerfile`, `Delices_du_pays_frontend/Dockerfile`)
+et construits par le `docker-compose.yml` racine.
+
+## Documentation
+
+| Fichier | Contenu |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | point d'entrée pour reprendre le projet (règles, réel/simulé, tests) |
+| [`docs/ETAT-ACTUEL.md`](docs/ETAT-ACTUEL.md) | travail effectué, décisions, limites, prochaines étapes |
+| [`docs/GUIDE-DEMARRAGE.md`](docs/GUIDE-DEMARRAGE.md) | lancer en Docker ou en dev, comptes, dépannage |
+| [`docs/GUIDE-DEVELOPPEMENT.md`](docs/GUIDE-DEVELOPPEMENT.md) | ajouter un écran ou un endpoint, conventions |
+| [`docs/GUIDE-TESTS.md`](docs/GUIDE-TESTS.md) | tests backend, build front, recette manuelle |
+
 ## Démarrage rapide (Docker)
 
 Prérequis : Docker Desktop avec Docker Compose.

@@ -2,6 +2,9 @@
 
 App web front du restaurant **« Délices du Pays »** : React 19 + Vite 8 + PWA (Vite PWA / Workbox). Pas de TypeScript, pas de tests pour l'instant.
 
+> Documentation du dépôt : `../AGENTS.md`, `../docs/ETAT-ACTUEL.md` et les
+> guides `../docs/GUIDE-*.md` (démarrage, développement, tests).
+
 ## Commandes
 - `npm run dev` — serveur de dev Vite (HMR)
 - `npm run build` — build prod, génère aussi le SW + `dist/manifest.webmanifest`
