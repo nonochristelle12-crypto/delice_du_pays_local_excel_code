@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les Délices du Pays</title>
+</head>
+<body>
+    <h1>Les Délices du Pays</h1>
+    <p>PWA en construction — Sprint 1</p>
+    <p id="status">Vérification de l'API...</p>
+
+    <script>
+        fetch('/api/health')
+            .then(r => r.json())
+            .then(d => { document.getElementById('status').textContent = 'API OK : ' + JSON.stringify(d); })
+            .catch(e => { document.getElementById('status').textContent = 'API injoignable : ' + e; });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="fr" class="">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+  <title>Les Délices du Pays - Gastronomie & Commande à Table</title>
+
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "outline": "#807665",
+            "on-secondary-container": "#6a615e",
+            "surface-container-low": "#f6f3ee",
+            "surface-dim": "#dcdad5",
+            "surface-container-high": "#ebe8e3",
+            "secondary-fixed": "#ede0dc",
+            "secondary-fixed-dim": "#d0c4c0",
+            "on-error": "#ffffff",
+            "gold-royal-deep": "#A37F2C",
+            "on-surface-variant": "#4e4637",
+            "primary": "#795900",
+            "surface-ivory-subtle": "#F5F0E6",
+            "primary-fixed-dim": "#edc060",
+            "error-container": "#ffdad6",
+            "on-primary-container": "#4d3800",
+            "inverse-surface": "#31302d",
+            "tertiary-container": "#bfa35a",
+            "on-secondary-fixed": "#211a18",
+            "background": "#fcf9f4",
+            "surface-variant": "#e5e2dd",
+            "primary-fixed": "#ffdf9f",
+            "tertiary-fixed": "#ffdf90",
+            "status-prep-amber": "#D97706",
+            "on-error-container": "#93000a",
+            "surface-container": "#f0ede9",
+            "on-surface": "#1c1c19",
+            "primary-container": "#c9a043",
+            "on-secondary-fixed-variant": "#4d4543",
+            "on-secondary": "#ffffff",
+            "on-primary": "#ffffff",
+            "surface": "#fcf9f4",
+            "status-pending-gold": "#C9A043",
+            "tertiary": "#725c1a",
+            "on-primary-fixed": "#261a00",
+            "inverse-on-surface": "#f3f0eb",
+            "surface-container-highest": "#e5e2dd",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed-variant": "#584401",
+            "tertiary-fixed-dim": "#e1c477",
+            "secondary-container": "#eaddd9",
+            "gold-champagne-light": "#F7EED6",
+            "text-espresso-muted": "#6E6259",
+            "text-charcoal-primary": "#1F1A18",
+            "status-ready-sage": "#2D6A4F",
+            "on-background": "#1c1c19",
+            "surface-tint": "#795900",
+            "surface-card-pure": "#FFFFFF",
+            "on-primary-fixed-variant": "#5b4300",
+            "gold-hairline-border": "#E8D8B0",
+            "outline-variant": "#d1c5b1",
+            "on-tertiary-container": "#4b3900",
+            "error": "#ba1a1a",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-fixed": "#241a00",
+            "status-alert-crimson": "#9B2226",
+            "inverse-primary": "#edc060",
+            "secondary": "#665c5a",
+            "surface-bright": "#fcf9f4"
+          },
+          fontFamily: {
+            "body-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "body-md": ["Plus Jakarta Sans", "sans-serif"],
+            "body-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-display": ["Playfair Display", "serif"],
+            "headline-display-mobile": ["Playfair Display", "serif"],
+            "headline-lg": ["Playfair Display", "serif"],
+            "headline-md": ["Playfair Display", "serif"],
+            "headline-sm": ["Playfair Display", "serif"],
+            "label-caps": ["Plus Jakarta Sans", "sans-serif"],
+            "label-md": ["Plus Jakarta Sans", "sans-serif"],
+            "label-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "title-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "title-md": ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- External React, ReactDOM, History, React Router, Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+  <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+  <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+  <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+  <style>
+    @layer base {
+      html, body {
+        width: 100vw;
+        margin: 0;
+        padding: 0;
+        overscroll-behavior: none;
+      }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    }
+    ::-webkit-scrollbar { display: none; }
+
+    @keyframes popBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.25); }
+      75% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .pop-active {
+      animation: popBounce 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes goldenGlow {
+      0% { box-shadow: 0 0 0 0 rgba(163, 127, 44, 0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(163, 127, 44, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(163, 127, 44, 0); }
+    }
+    .gold-glow {
+      animation: goldenGlow 0.5s ease-out;
+    }
+
+    @keyframes cartBadgeBounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.35) translateY(-3px); }
+      60% { transform: scale(0.9); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .badge-bounce {
+      animation: cartBadgeBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .dish-card, .dish-image-container, .dish-body-container {
+      transition: all 0.25s ease-in-out;
+    }
+
+    .compact-mode .dish-card {
+      flex-direction: row !important;
+      padding: 0.875rem !important;
+      gap: 0.875rem !important;
+    }
+    .compact-mode .dish-image-container {
+      width: 6.25rem !important;
+      height: 6.25rem !important;
+      border-radius: 0.75rem !important;
+    }
+    .compact-mode .dish-body-container {
+      padding: 0 !important;
+    }
+    .compact-mode .dish-badge {
+      top: 0.35rem !important;
+      left: 0.35rem !important;
+      font-size: 8px !important;
+      padding: 0.125rem 0.375rem !important;
+    }
+    .compact-mode .dish-title {
+      font-size: 15px !important;
+      line-height: 1.25 !important;
+    }
+    .compact-mode .dish-desc {
+      font-size: 11px !important;
+      margin-top: 0.25rem !important;
+      -webkit-line-clamp: 2 !important;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .compact-mode .dish-footer {
+      margin-top: 0.5rem !important;
+      padding-top: 0.375rem !important;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen selection:bg-gold-champagne-light">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, createContext, useContext } = React;
+    const { createRoot } = ReactDOM;
+    const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+    // --- SHARED DATA & STATE CONTEXT ---
+    const MENU_ITEMS = [
+      {
+        id: 'ndole',
+        name: 'Ndolé Royal Crevettes',
+        price: 14500,
+        desc: 'Feuilles amères mijotées aux arachides fraîches, gambas royales saisies au piment doux et miondo artisanal.',
+        fullDesc: 'Véritable joyau culinaire des peuples Sawa du Wouri, notre Ndolé Royal réinvente l\'emblème national. De tendres jeunes feuilles de Vernonia sont méticuleusement lavées pour apprivoiser leur noble amertume, puis mijotées dans une crème d\'arachides dorées du Nord et sublimées par des gambas géantes.',
+        badge: 'Signature',
+        badgeColor: 'bg-gold-royal-deep/90',
+        prepTime: '20 min',
+        category: 'poissons',
+        type: 'plat',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBgWXdt10Y-TsbkMcwVWnJmUoMESrSR7VeZrUAprKhdRqKHE2a_IihbWCYbTXQi3VY64A2NFx4JQNJP3YLCKAJ-18ewMdzgKUomjMfMDscsEiCcRbE46DtfmqNU8x1UJN0oufN_0r9Ns1Rlthw2BeRrid-vi4J6-9mPv2uSgW0gkdIIZ8sPrwac_k_lCaezLB1GNV4_bc4PKJLEet75drB83HCIiJf0buUyV96wrD4'
+      },
+      {
+        id: 'bar',
+        name: 'Bar Braisé Spécial Kribi',
+        price: 16000,
+        desc: 'Bar entier mariné aux épices du Littoral (djansang, pébé), braisé au feu de bois avec plantains mûrs dorés.',
+        fullDesc: 'Bar entier de l\'océan Atlantique rôti au bois de mangrove, épices sauvages de Manjo (djansan, rondelle) et bobolo tiède avec piment écrasé maison.',
+        badge: 'Frais du jour',
+        badgeColor: 'bg-status-ready-sage/95',
+        prepTime: '20 min',
+        category: 'poissons',
+        type: 'plat',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA37U4GeomGa7Bo4bjnRTKuMyl7nWqNAlbVWgDwDpS843WX97AwWSp7PG9P8ZsDef6ZGUJpNnlu0Qisr3p42gnOecaFn1Zx6RNlryBsXEmcgGePMh3OZlvS7fA-sCQR2rnk8aBrMVBfHhJdP_c1msO8ok55CYP0zwwC2vbvMuOYY2wBDN4fNrAulqry4EvcWQtGA4YMj1D3umxEleH3YEzSVf4RTC4HchtNORo6Zsk'
+      },
+      {
+        id: 'dg',
+        name: 'Poulet DG Festif',
+        price: 13000,
+        desc: 'Poulet fermier confit et rissolé, rondelles de plantain caramélisées, poivrons multicolores et sauce veloutée.',
+        fullDesc: 'Recette historique des directeurs généraux, associant morceaux choisis de volaille dorée, alloco croustillant et réduction aromatisée aux légumes frais des hauts plateaux.',
+        badge: 'Coup de Cœur',
+        badgeColor: 'bg-status-prep-amber/95',
+        prepTime: '25 min',
+        category: 'viandes',
+        type: 'plat',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDs2DcjvdFReRMAjhnvhQuqN_LQ2NrKfb2uD6fvn748Cv6yQihFhE32S1ZjCyZfEeQdl0S_uS_zcR5XFbRJ7LLG_kSF1qrJ6YaeyrkjW3QyDzB4g5kUUp5qJpVsCDr4L1CzpqKM9RFhs09h_wyMrhfCKI4_LOupzmpO4sIfYsneL3as52mgxR9ivYtPetVbchsJ6WdegpCPKep0NGAr6oqhQoaA_1W_SQQ-EOECBt0'
+      },
+      {
+        id: 'koki',
+        name: 'Koki Onctueux du Noun',
+        price: 9500,
+        desc: 'Pâte de cornille aérée à la vapeur en papillote de bananier, filet d\'huile rouge parfumée, racine de manioc douce.',
+        fullDesc: 'Grand classique de l\'Ouest camerounais, cuit lentement à la vapeur douce avec huile de palme naturelle chauffée pour une texture aérienne fondante.',
+        badge: 'Terroir',
+        badgeColor: 'bg-tertiary-container/90',
+        prepTime: '15 min',
+        category: 'terroir',
+        type: 'plat',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCHN8XaoCFjbAyOrC9QIKT1NyeJ3ZRYyiIvgYwmD81JO1ntbCMM9R9oL5G0RAU-eBJsCzJ-jPbigOVn2t2ACMUsSs6RCp4seI6r07rNYIram_fXucjshpa6WKyqBaS5jMwTVeeddaGn2kCVJv7OZchCeJ_DMm4US1H4rrs2taONp9L7uzrhoxAozf5RmPBaBkOAdlW3RSp8xV36_ryk3pTTb0qJ5d34xxsPPfzk9Wc'
+      },
+      {
+        id: 'folere',
+        name: 'Jus de Foléré Prestige',
+        price: 4000,
+        desc: 'Infusion pure de calices d\'hibiscus biologique, zestes d\'agrumes, gingembre doux et menthe poivrée fraîche.',
+        fullDesc: 'Boisson royale rafraîchissante préparée selon la méthode traditionnelle du Grand Nord, mariant la vivacité de l\'hibiscus aux arômes bienfaisants des menthes locales.',
+        badge: 'Breuvage Rare',
+        badgeColor: 'bg-status-alert-crimson/90',
+        prepTime: '5 min',
+        category: 'boissons',
+        type: 'boisson',
+        image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB-YaxHxrO-ZHbbwMfaHRmDhvmXXOlrUcuG27V04-IIXv9TuY7vQaVhCy958VjkK-e6wxYnSYl7iirfv5HtJeVIGjvqXUbk69OeVy5RbiRrxNY4VBeBxvlirtW4pgQTlvjov2D3kXxxLd6Jr6vfKQ4T_Xh-YRdTiqiyoTg-cKmFxtoACfS7QtCSQ4rdmVGYjxvUWQSxx3NoKa1D0U6WUuKKDRM31tbfiSDP8EHEw6I'
+      }
+    ];
+
+    const AppContext = createContext();
+
+    function AppProvider({ children }) {
+      const [table, setTable] = useState({
+        number: '08',
+        name: 'Salon Climatisé',
+        capacity: 4,
+        server: 'Paul'
+      });
+      const [cart, setCart] = useState({
+        'ndole': { qty: 1, side: 'Plantain mûr vapeur', spice: 'Piment à part', notes: '' },
+        'bar': { qty: 1, side: 'Bâtons de manioc miondo', spice: 'Doux', notes: '' },
+        'folere': { qty: 2, side: 'Standard', spice: 'Doux', notes: 'Bien frais' }
+      });
+      const [waiterCalled, setWaiterCalled] = useState(false);
+      const [toast, setToast] = useState(null);
+
+      const showToast = (message) => {
+        setToast(message);
+        setTimeout(() => setToast(null), 3000);
+      };
+
+      const addToCart = (dishId, quantity = 1, options = {}) => {
+        setCart(prev => {
+          const current = prev[dishId] || { qty: 0, side: 'Plantain mûr vapeur', spice: 'Moyen', notes: '' };
+          return {
+            ...prev,
+            [dishId]: {
+              ...current,
+              ...options,
+              qty: current.qty + quantity
+            }
+          };
+        });
+      };
+
+      const updateCartItemQty = (dishId, delta) => {
+        setCart(prev => {
+          const current = prev[dishId];
+          if (!current) return prev;
+          const nextQty = current.qty + delta;
+          if (nextQty <= 0) {
+            const copy = { ...prev };
+            delete copy[dishId];
+            return copy;
+          }
+          return {
+            ...prev,
+            [dishId]: { ...current, qty: nextQty }
+          };
+        });
+      };
+
+      const removeCartItem = (dishId) => {
+        setCart(prev => {
+          const copy = { ...prev };
+          delete copy[dishId];
+          return copy;
+        });
+      };
+
+      const cartTotalQty = Object.values(cart).reduce((sum, item) => sum + item.qty, 0);
+      const cartTotalPrice = Object.entries(cart).reduce((sum, [id, item]) => {
+        const dish = MENU_ITEMS.find(d => d.id === id);
+        return sum + (dish ? dish.price * item.qty : 0);
+      }, 0);
+
+      const triggerCallWaiter = () => {
+        setWaiterCalled(true);
+        showToast(`Paul a été alerté pour la Table ${table.number}. Il arrive d'ici 1 minute.`);
+      };
+
+      return (
+        <AppContext.Provider value={{
+          table, setTable,
+          cart, addToCart, updateCartItemQty, removeCartItem,
+          cartTotalQty, cartTotalPrice,
+          waiterCalled, setWaiterCalled, triggerCallWaiter,
+          showToast, toast, MENU_ITEMS
+        }}>
+          {children}
+        </AppContext.Provider>
+      );
+    }
+
+    const useApp = () => useContext(AppContext);
+
+    // --- REUSABLE COMPONENTS ---
+    function Header({ title }) {
+      const { table, triggerCallWaiter } = useApp();
+      return (
+        <header className="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(44,37,35,0.04)] pt-safe">
+          <div className="h-16 px-4 flex items-center justify-between max-w-lg mx-auto">
+            <div className="flex items-center gap-2">
+              <Link to="/table-select" className="flex items-center gap-1.5 bg-surface-card-pure rounded-full px-2.5 py-1 shadow-sm active:scale-95 transition-transform">
+                <span className="w-2 h-2 rounded-full bg-status-ready-sage animate-pulse"></span>
+                <span className="font-label-caps text-[10px] uppercase font-bold text-gold-royal-deep">Table {table.number}</span>
+              </Link>
+              <h1 className="hidden sm:inline-block font-headline-sm text-sm font-semibold text-on-surface truncate max-w-[130px]">
+                {title || 'Les Délices'}
+              </h1>
+            </div>
+            <div className="flex items-center gap-2">
+              <button 
+                onClick={triggerCallWaiter}
+                className="min-h-[40px] px-3 py-1.5 flex items-center gap-1.5 rounded-full bg-gold-champagne-light text-primary active:scale-95 transition-transform" 
+                type="button"
+              >
+                <span className="material-symbols-outlined text-[18px]">room_service</span>
+                <span className="font-label-md text-xs font-semibold">Appeler serveur</span>
+              </button>
+              <img 
+                alt="Profile" 
+                className="w-8 h-8 rounded-full object-cover ring-1 ring-gold-hairline-border" 
+                src="https://lh3.googleusercontent.com/aida/ALJJyrBGgOxun0w1Rm7LXquCNwx4wcD4wI_AcdTJIV1-X33cX9biolqMFRJvk4hMdrbzV9gPGgglPZ1mDOiYz7I7lMRWI8A8lgF8coSVYDEo_Pe540vXjl8nE-MZjsMT3wB0rjBv0_XWKkwb_ddxGCBEOTKDP3KsWdkFZmDJDPTupkWjJQLzrWCPjNVUKVrU3iHTwHtJ1NM3RqIR2w_7rSGi2A7kwB6QSE1Y-q-VMAaQENQh5JUCyRgERg7PAQ" 
+              />
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    function BottomNav() {
+      const location = useLocation();
+      const { cartTotalQty } = useApp();
+      const path = location.pathname;
+
+      const navItems = [
+        { path: '/', label: 'Accueil', icon: 'restaurant' },
+        { path: '/menu', label: 'Menu', icon: 'menu_book' },
+        { path: '/cart', label: 'Commande', icon: 'shopping_bag', badge: cartTotalQty },
+        { path: '/tracking', label: 'Suivi', icon: 'concierge' }
+      ];
+
+      return (
+        <nav className="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(44,37,35,0.06)] border-t border-gold-hairline-border/30">
+          <div className="flex justify-around items-center h-16 max-w-lg mx-auto px-2">
+            {navItems.map(item => {
+              const isActive = (item.path === '/' && path === '/') || (item.path !== '/' && path.startsWith(item.path));
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`flex flex-col items-center justify-center gap-1 min-w-[60px] min-h-[48px] transition-colors relative ${isActive ? 'text-primary font-bold' : 'text-text-espresso-muted'}`}
+                >
+                  <span className="material-symbols-outlined text-[22px]">{item.icon}</span>
+                  <span className="font-label-md text-[11px] leading-tight">{item.label}</span>
+                  {item.badge > 0 && (
+                    <span className="absolute top-1 right-2 w-4 h-4 text-[10px] font-bold rounded-full bg-status-prep-amber text-white flex items-center justify-center ring-2 ring-surface animate-bounce">
+                      {item.badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      );
+    }
+
+    function GlobalToast() {
+      const { toast } = useApp();
+      if (!toast) return null;
+      return (
+        <div className="fixed bottom-20 inset-x-4 max-w-sm mx-auto z-50 transition-all duration-300">
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-inverse-surface text-inverse-on-surface shadow-2xl border border-gold-royal-deep/30">
+            <span className="material-symbols-outlined text-primary-fixed text-[24px]">verified</span>
+            <div className="flex-1 min-w-0">
+              <p className="font-body-sm text-xs font-semibold truncate text-white">{toast}</p>
+              <p className="font-label-caps text-[10px] text-gold-champagne-light">Service attentionné</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- SCREEN 1: TABLE SELECTION (Screen 1) ---
+    function TableSelectScreen() {
+      const { table, setTable, showToast } = useApp();
+      const navigate = useNavigate();
+      const [selectedTable, setSelectedTable] = useState(table.number);
+      const [filter, setFilter] = useState('all');
+      const [manualInput, setManualInput] = useState('');
+
+      const tables = [
+        { number: '08', name: 'Salon Climatisé', capacity: '4 pers', zone: 'salon', server: 'Paul' },
+        { number: '04', name: 'Salle Principale', capacity: '2 pers', zone: 'salle', server: 'Chantal' },
+        { number: '12', name: 'Banquette Royale', capacity: '6 pers', zone: 'salle', server: 'Paul' },
+        { number: '02', name: 'Terrasse', capacity: '2 pers', zone: 'terrasse', server: 'Armand' }
+      ];
+
+      const filteredTables = filter === 'all' ? tables : tables.filter(t => t.zone === filter);
+
+      const handleConfirm = () => {
+        const found = tables.find(t => t.number === selectedTable) || {
+          number: selectedTable,
+          name: 'Salle Délices',
+          capacity: '4 pers',
+          server: 'Paul'
+        };
+        setTable(found);
+        showToast(`Emplacement confirmé : Table ${found.number}`);
+        navigate('/');
+      };
+
+      const handleManualApply = (e) => {
+        e.preventDefault();
+        const formatted = manualInput.trim().padStart(2, '0');
+        if (!formatted || isNaN(formatted)) {
+          showToast('Veuillez entrer un numéro valide');
+          return;
+        }
+        setSelectedTable(formatted);
+        showToast(`Table ${formatted} sélectionnée manuellement`);
+        setManualInput('');
+      };
+
+      return (
+        <div className="flex flex-col w-full pb-8">
+          <div className="flex flex-col items-center text-center mt-2 mb-4">
+            <div className="relative flex items-center justify-center w-14 h-14 rounded-full bg-gold-champagne-light mb-2 shadow-[0_4px_16px_rgba(201,160,67,0.18)]">
+              <span className="material-symbols-outlined text-primary text-[28px]">restaurant_menu</span>
+            </div>
+            <span className="font-label-caps text-xs uppercase text-gold-royal-deep tracking-widest font-bold">Les Délices du Pays</span>
+            <h2 className="font-headline-lg text-2xl font-bold text-on-surface mt-0.5">Votre Emplacement</h2>
+          </div>
+
+          {/* QR Detection Card */}
+          <div className="relative overflow-hidden rounded-xl bg-surface-card-pure p-3.5 mb-4 shadow-[0_2px_12px_rgba(44,37,35,0.04)] border border-gold-hairline-border/60">
+            <div className="flex items-center gap-3">
+              <div className="flex-shrink-0 flex items-center justify-center w-12 h-12 rounded-lg bg-gold-champagne-light text-primary">
+                <span className="material-symbols-outlined text-[24px]">qr_code_scanner</span>
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="inline-flex w-2 h-2 rounded-full bg-status-ready-sage"></span>
+                  <span className="font-label-caps text-[10px] uppercase text-gold-royal-deep font-bold">Détecté par QR</span>
+                </div>
+                <p className="font-title-lg text-sm font-bold text-text-charcoal-primary">
+                  Table {selectedTable} · {tables.find(t => t.number === selectedTable)?.name || 'Salon Délices'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Salon Zone Tabs */}
+          <div className="flex gap-2 overflow-x-auto py-1 mb-3">
+            {[
+              { id: 'all', label: 'Toutes les zones' },
+              { id: 'salon', label: 'Salon Climatisé' },
+              { id: 'salle', label: 'Salle Principale' },
+              { id: 'terrasse', label: 'Terrasse Océan' }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setFilter(tab.id)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${filter === tab.id ? 'bg-inverse-surface text-gold-champagne-light shadow-sm' : 'bg-surface-card-pure text-text-espresso-muted'}`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Table Grid */}
+          <div className="grid grid-cols-2 gap-2.5 mb-4">
+            {filteredTables.map(t => {
+              const isSelected = selectedTable === t.number;
+              return (
+                <button
+                  key={t.number}
+                  type="button"
+                  onClick={() => setSelectedTable(t.number)}
+                  className={`relative flex flex-col p-3 rounded-xl text-left transition-all ${isSelected ? 'bg-gold-champagne-light shadow-[0_4px_16px_rgba(201,160,67,0.25)] border border-primary/20' : 'bg-surface-card-pure border border-gold-hairline-border/40'}`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className={`font-headline-md text-xl font-bold ${isSelected ? 'text-primary' : 'text-text-charcoal-primary'}`}>
+                      {t.number}
+                    </span>
+                    {isSelected ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-caps text-[10px] uppercase font-bold">
+                        <span className="material-symbols-outlined text-[12px]">check</span> Choix
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-gold-royal-deep font-label-caps text-[10px] uppercase font-bold">
+                        Libre
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-label-md text-xs font-bold text-text-charcoal-primary truncate">{t.name}</span>
+                  <span className="font-body-sm text-[11px] text-text-espresso-muted mt-1">{t.capacity}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Manual input */}
+          <form onSubmit={handleManualApply} className="flex gap-2 mb-4">
+            <input
+              type="text"
+              placeholder="Numéro manuel (ex: 05)"
+              value={manualInput}
+              onChange={(e) => setManualInput(e.target.value)}
+              className="flex-1 bg-surface-card-pure border border-gold-hairline-border rounded-xl px-3 py-2 text-xs text-text-charcoal-primary focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="px-3.5 py-2 bg-surface-container text-text-charcoal-primary font-semibold text-xs rounded-xl hover:bg-gold-champagne-light"
+            >
+              Appliquer
+            </button>
+          </form>
+
+          {/* Confirmation CTA */}
+          <button
+            onClick={handleConfirm}
+            className="w-full min-h-[50px] rounded-xl bg-gradient-to-r from-primary-container to-gold-royal-deep text-text-charcoal-primary font-label-lg font-bold shadow-[0_4px_16px_rgba(201,160,67,0.3)] active:scale-[0.98] transition-transform flex items-center justify-center gap-2"
+          >
+            <span className="material-symbols-outlined text-[20px]">restaurant</span>
+            <span>Confirmer la Table {selectedTable}</span>
+          </button>
+        </div>
+      );
+    }
+
+    // --- SCREEN 2: HOME / ACCUEIL (Screen 2) ---
+    function HomeScreen() {
+      const { table, waiterCalled, setWaiterCalled, triggerCallWaiter, addToCart, showToast } = useApp();
+      const navigate = useNavigate();
+
+      return (
+        <div className="flex flex-col w-full gap-y-5 pb-8">
+          {/* Welcome Card */}
+          <div className="relative overflow-hidden rounded-2xl bg-surface-container-lowest p-5 shadow-sm border border-gold-hairline-border/60">
+            <div className="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-gold-champagne-light/50 blur-2xl pointer-events-none"></div>
+            <div className="relative z-10 flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="font-label-caps text-xs uppercase tracking-widest text-gold-royal-deep font-bold">Gastronomie & Terroir</span>
+                <Link to="/table-select" className="text-xs text-primary font-bold hover:underline flex items-center gap-1">
+                  <span>Table {table.number}</span>
+                  <span className="material-symbols-outlined text-[14px]">edit</span>
+                </Link>
+              </div>
+              <h2 className="font-headline-display-mobile text-2xl font-bold text-primary tracking-tight">
+                Bienvenue aux Délices du Pays
+              </h2>
+              <p className="font-body-sm text-xs text-text-espresso-muted leading-relaxed">
+                Saveurs authentiques du Wouri aux savanes du Cameroun, orchestrées avec délicatesse par notre brigade d'excellence.
+              </p>
+            </div>
+          </div>
+
+          {/* Action CTAs */}
+          <div className="flex flex-col gap-2.5">
+            <Link
+              to="/menu"
+              className="group relative flex items-center justify-between w-full h-[52px] px-5 rounded-xl bg-gradient-to-r from-primary-container via-gold-royal-deep to-primary text-white shadow-md active:scale-[0.99] transition-all"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
+                  <span className="material-symbols-outlined text-[20px]">restaurant_menu</span>
+                </div>
+                <span className="font-label-lg text-sm font-semibold tracking-wide">Découvrir le Menu &amp; Commander</span>
+              </div>
+              <span className="material-symbols-outlined text-[22px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </Link>
+
+            <button
+              onClick={triggerCallWaiter}
+              type="button"
+              className="flex items-center justify-between w-full p-3 rounded-xl bg-surface-card-pure shadow-sm border border-gold-hairline-border/50 active:bg-surface-container transition-colors"
+            >
+              <div className="flex items-center gap-3 text-left">
+                <div className="w-10 h-10 rounded-full bg-gold-champagne-light flex items-center justify-center text-primary">
+                  <span className="material-symbols-outlined text-[22px]">notifications_active</span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-title-md text-sm font-bold text-text-charcoal-primary">Besoin d'assistance ?</span>
+                  <span className="font-body-sm text-xs text-text-espresso-muted flex items-center gap-1">
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-status-ready-sage"></span>
+                    Serveur {table.server} à proximité
+                  </span>
+                </div>
+              </div>
+              <div className="px-3 py-1 rounded-full bg-surface-container-low text-primary font-label-md text-xs font-bold">
+                Appeler
+              </div>
+            </button>
+          </div>
+
+          {/* Waiter Alert Confirmation */}
+          {waiterCalled && (
+            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-gold-champagne-light text-primary shadow-sm border border-gold-royal-deep/30">
+              <span className="material-symbols-outlined text-[24px]">room_service</span>
+              <p className="font-body-sm text-xs flex-1">
+                <strong>{table.server}</strong> a bien reçu votre appel pour la <strong>Table {table.number}</strong>. Il arrive à votre table d'ici 1 minute.
+              </p>
+              <button onClick={() => setWaiterCalled(false)} className="p-1 rounded-full text-primary hover:bg-white/40">
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+          )}
+
+          {/* Incontournables Signature */}
+          <div className="flex flex-col gap-3">
+            <div className="flex items-end justify-between px-1">
+              <div>
+                <span className="font-label-caps text-xs uppercase text-gold-royal-deep font-bold">Sélection Signature</span>
+                <h3 className="font-headline-md text-lg font-bold text-text-charcoal-primary">Les Incontournables</h3>
+              </div>
+              <Link to="/menu" className="font-label-md text-xs text-primary font-bold hover:underline">Voir tout</Link>
+            </div>
+
+            {/* Incontournable 1: Ndole */}
+            <div className="flex flex-col rounded-2xl bg-surface-card-pure overflow-hidden shadow-sm border border-gold-hairline-border/60">
+              <div className="relative w-full h-44 bg-surface-container-high overflow-hidden">
+                <img
+                  className="w-full h-full object-cover"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuD8xa7J6vCevGftH_KB0zXXefeQvtku6K2NYvum-00ZmdRbE546nTgGDZzWEPw05SV2YCy6moP6yF8RpDNrA9tOhayWBb1cPPGsCrFb2Y0cwjgGoDgKUDHToKUi0v1fM8cKyMWbWzZK8ZBDNPbsxZXkO0VKGHHRkR4sf_vOuqMTUDPui0IpYsqRJhUGCQTTy244odAmiSyT92ppyMRWs-LRxgRcjwm_eh167RvhD5k"
+                  alt="Ndolé Royal"
+                />
+                <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-inverse-surface/85 backdrop-blur-md text-gold-champagne-light font-label-caps text-[10px] font-bold uppercase">
+                  Plat National
+                </div>
+                <div className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-lg bg-surface-card-pure/95 backdrop-blur-md font-title-lg text-sm font-bold text-text-charcoal-primary shadow">
+                  14 500 <span className="text-[11px] font-normal text-text-espresso-muted">FCFA</span>
+                </div>
+              </div>
+              <div className="p-4 flex flex-col gap-2">
+                <h4 className="font-headline-sm text-base font-bold text-text-charcoal-primary">Ndolé Royal &amp; Plantains Mûrs</h4>
+                <p className="font-body-sm text-xs text-text-espresso-muted line-clamp-2">
+                  Feuilles de ndolé fraîches du Littoral, arachides douces, crevettes tigrées sautées et tranches de plantain doré.
+                </p>
+                <div className="flex items-center justify-between pt-1">
+                  <span className="flex items-center gap-1 text-xs text-text-espresso-muted">
+                    <span className="material-symbols-outlined text-[16px] text-primary">schedule</span> 20 min
+                  </span>
+                  <div className="flex gap-2">
+                    <Link to="/dish/ndole" className="h-8 px-3 rounded-lg border border-gold-hairline-border text-text-charcoal-primary font-label-md text-xs flex items-center gap-1">
+                      Détails
+                    </Link>
+                    <button
+                      onClick={() => {
+                        addToCart('ndole', 1);
+                        showToast('Ndolé Royal ajouté au panier');
+                      }}
+                      className="h-8 px-3 rounded-lg bg-gold-champagne-light text-primary font-label-md text-xs font-bold flex items-center gap-1 active:scale-95 transition-transform"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">add</span>
+                      <span>Ajouter</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Incontournable 2: Bar Braisé */}
+            <div className="flex flex-col rounded-2xl bg-surface-card-pure overflow-hidden shadow-sm border border-gold-hairline-border/60">
+              <div className="relative w-full h-44 bg-surface-container-high overflow-hidden">
+                <img
+                  className="w-full h-full object-cover"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVtJypz5nX89JQ1YRsHaz9-7mAOn8jYsyL8ceZaSXfU7Xi47leIx9DlQzSpscezdLU5D71sTEKv6NnZqFd2wHkab299yCeFA9WlZMmDiRWWHoLMWJc3NfyfxXObqdLUu-e-eJ2AHENtj7dcJn3GX4tizYLivQ_lX88X7UR9-INA-jPU6yMOXsljjEgn4I8uY4tq9WN4Qy0eESHB37dycotl5sFwq_zVaAAIjnc3iI"
+                  alt="Bar Braisé"
+                />
+                <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-status-prep-amber text-white font-label-caps text-[10px] font-bold uppercase">
+                  Spécialité Braise
+                </div>
+                <div className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-lg bg-surface-card-pure/95 backdrop-blur-md font-title-lg text-sm font-bold text-text-charcoal-primary shadow">
+                  16 000 <span className="text-[11px] font-normal text-text-espresso-muted">FCFA</span>
+                </div>
+              </div>
+              <div className="p-4 flex flex-col gap-2">
+                <h4 className="font-headline-sm text-base font-bold text-text-charcoal-primary">Bar Braisé de Mangrove &amp; Bobolo</h4>
+                <p className="font-body-sm text-xs text-text-espresso-muted line-clamp-2">
+                  Bar entier rôti au feu de bois, marinade djansang et pébé avec bâtonnets de manioc traditionnels.
+                </p>
+                <div className="flex items-center justify-between pt-1">
+                  <span className="flex items-center gap-1 text-xs text-text-espresso-muted">
+                    <span className="material-symbols-outlined text-[16px] text-primary">schedule</span> 20 min
+                  </span>
+                  <div className="flex gap-2">
+                    <Link to="/dish/bar" className="h-8 px-3 rounded-lg border border-gold-hairline-border text-text-charcoal-primary font-label-md text-xs flex items-center gap-1">
+                      Détails
+                    </Link>
+                    <button
+                      onClick={() => {
+                        addToCart('bar', 1);
+                        showToast('Bar Braisé ajouté au panier');
+                      }}
+                      className="h-8 px-3 rounded-lg bg-gold-champagne-light text-primary font-label-md text-xs font-bold flex items-center gap-1 active:scale-95 transition-transform"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">add</span>
+                      <span>Ajouter</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- SCREEN 3 & SCREEN 6: MENU WITH TOGGLE (View Large vs Compact) ---
+    function MenuScreen() {
+      const { MENU_ITEMS, cart, addToCart, updateCartItemQty, cartTotalQty, cartTotalPrice, showToast } = useApp();
+      const navigate = useNavigate();
+      const [viewMode, setViewMode] = useState('large'); // 'large' or 'compact'
+      const [activeTab, setActiveTab] = useState('plats'); // 'plats' or 'boissons'
+      const [selectedFilter, setSelectedFilter] = useState('all');
+
+      const filteredItems = MENU_ITEMS.filter(item => {
+        if (activeTab === 'plats' && item.type === 'boisson') return false;
+        if (activeTab === 'boissons' && item.type !== 'boisson') return false;
+        if (selectedFilter !== 'all' && item.category !== selectedFilter) return false;
+        return true;
+      });
+
+      const formatPrice = (num) => num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
+
+      return (
+        <div className="flex flex-col relative w-full pb-32">
+          {/* Header intro */}
+          <section className="pt-2 pb-2">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="font-label-caps text-[11px] uppercase tracking-wider text-gold-royal-deep font-bold">L'Art Culinaire Camerounais</span>
+                <h2 className="font-headline-lg text-2xl font-bold text-text-charcoal-primary mt-0.5">Menu Dégustation</h2>
+              </div>
+              <div className="flex items-center gap-1 text-gold-royal-deep bg-gold-champagne-light/70 px-2.5 py-1 rounded-full text-xs font-semibold">
+                <span className="material-symbols-outlined text-[16px]">stars</span>
+                <span>Chef Étoilé</span>
+              </div>
+            </div>
+            <p className="font-body-sm text-text-espresso-muted mt-1.5 text-xs leading-relaxed">
+              Sélection raffinée de mets emblématiques préparés avec noblesse, épices rares et herbes fraîches du terroir.
+            </p>
+
+            {/* Plats vs Boissons main pill tabs */}
+            <div className="grid grid-cols-2 p-1 bg-surface-ivory-subtle rounded-xl border border-gold-hairline-border shadow-inner mt-3 mb-2">
+              <button
+                type="button"
+                onClick={() => { setActiveTab('plats'); setSelectedFilter('all'); }}
+                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-title-md text-xs font-bold transition-all ${activeTab === 'plats' ? 'bg-gold-royal-deep text-white shadow-sm' : 'text-text-espresso-muted'}`}
+              >
+                <span>Plats Chauds &amp; Mets</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => { setActiveTab('boissons'); setSelectedFilter('all'); }}
+                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg font-title-md text-xs font-bold transition-all ${activeTab === 'boissons' ? 'bg-gold-royal-deep text-white shadow-sm' : 'text-text-espresso-muted'}`}
+              >
+                <span>Boissons &amp; Nectars</span>
+              </button>
+            </div>
+
+            {/* Horizontal Filter tags */}
+            <div className="flex gap-2 overflow-x-auto py-1.5 no-scrollbar">
+              <button
+                onClick={() => setSelectedFilter('all')}
+                className={`px-3.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${selectedFilter === 'all' ? 'bg-gold-royal-deep text-white shadow-sm' : 'bg-surface-card-pure border border-gold-hairline-border text-text-espresso-muted'}`}
+              >
+                Tous les choix
+              </button>
+              {activeTab === 'plats' ? (
+                <>
+                  <button
+                    onClick={() => setSelectedFilter('poissons')}
+                    className={`px-3.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${selectedFilter === 'poissons' ? 'bg-gold-royal-deep text-white shadow-sm' : 'bg-surface-card-pure border border-gold-hairline-border text-text-espresso-muted'}`}
+                  >
+                    Poissons &amp; Crustacés
+                  </button>
+                  <button
+                    onClick={() => setSelectedFilter('viandes')}
+                    className={`px-3.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${selectedFilter === 'viandes' ? 'bg-gold-royal-deep text-white shadow-sm' : 'bg-surface-card-pure border border-gold-hairline-border text-text-espresso-muted'}`}
+                  >
+                    Volailles &amp; Viandes
+                  </button>
+                  <button
+                    onClick={() => setSelectedFilter('terroir')}
+                    className={`px-3.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${selectedFilter === 'terroir' ? 'bg-gold-royal-deep text-white shadow-sm' : 'bg-surface-card-pure border border-gold-hairline-border text-text-espresso-muted'}`}
+                  >
+                    Traditions Terroir
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={() => setSelectedFilter('boissons')}
+                  className={`px-3.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${selectedFilter === 'boissons' ? 'bg-gold-royal-deep text-white shadow-sm' : 'bg-surface-card-pure border border-gold-hairline-border text-text-espresso-muted'}`}
+                >
+                  Nectars &amp; Jus
+                </button>
+              )}
+            </div>
+
+            {/* View Mode Toggle Bar (Grandes vs Compact) */}
+            <div className="flex items-center justify-between pt-2 pb-1">
+              <div className="flex items-center gap-1 text-text-charcoal-primary">
+                <span className="font-title-md text-xs font-bold">Créations du Chef</span>
+                <span className="text-[11px] text-text-espresso-muted">({filteredItems.length} sélections)</span>
+              </div>
+              <div className="inline-flex items-center bg-surface-ivory-subtle p-0.5 rounded-full border border-gold-hairline-border">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('large')}
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all ${viewMode === 'large' ? 'bg-gold-royal-deep text-white shadow-sm' : 'text-text-espresso-muted'}`}
+                >
+                  <span className="material-symbols-outlined text-[15px]">view_agenda</span>
+                  <span className="text-[11px]">Grandes</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('compact')}
+                  className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all ${viewMode === 'compact' ? 'bg-gold-royal-deep text-white shadow-sm' : 'text-text-espresso-muted'}`}
+                >
+                  <span className="material-symbols-outlined text-[15px]">view_list</span>
+                  <span className="text-[11px]">Compact</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Dishes Listing Container */}
+          <section className={`flex flex-col gap-3 mt-1 ${viewMode === 'compact' ? 'compact-mode' : ''}`}>
+            {filteredItems.map(dish => {
+              const currentQty = cart[dish.id]?.qty || 0;
+              return (
+                <article
+                  key={dish.id}
+                  className={`relative dish-card bg-surface-card-pure rounded-2xl overflow-hidden border transition-all ${currentQty > 0 ? 'border-gold-royal-deep/40 bg-gold-champagne-light/10 shadow-md' : 'border-gold-hairline-border/80 shadow-sm'} flex flex-col`}
+                >
+                  <div className="dish-image-container relative w-full h-44 overflow-hidden shrink-0 bg-surface-ivory-subtle">
+                    <img alt={dish.name} className="w-full h-full object-cover" src={dish.image} />
+                    <span className={`dish-badge absolute top-3 left-3 ${dish.badgeColor} backdrop-blur text-white text-[10px] font-bold px-2.5 py-1 rounded-full tracking-wider uppercase shadow-sm`}>
+                      {dish.badge}
+                    </span>
+                  </div>
+                  <div className="dish-body-container p-4 flex flex-col justify-between flex-1 min-w-0">
+                    <div>
+                      <div className="flex items-start justify-between gap-1">
+                        <Link to={`/dish/${dish.id}`} className="hover:text-primary transition-colors">
+                          <h3 className="dish-title font-headline-sm text-base leading-tight text-text-charcoal-primary font-bold truncate">
+                            {dish.name}
+                          </h3>
+                        </Link>
+                      </div>
+                      <p className="dish-desc font-body-sm text-xs text-text-espresso-muted line-clamp-2 mt-1 leading-relaxed">
+                        {dish.desc}
+                      </p>
+                    </div>
+
+                    <div className="dish-footer flex items-center justify-between mt-3 pt-2 border-t border-gold-hairline-border/40">
+                      <span className="font-title-lg text-primary text-sm font-bold">
+                        {formatPrice(dish.price)}
+                      </span>
+
+                      <div className="flex items-center gap-1.5">
+                        <Link to={`/dish/${dish.id}`} className="p-1 text-gold-royal-deep hover:bg-gold-champagne-light rounded-full text-xs font-semibold mr-1">
+                          Options
+                        </Link>
+                        <div className="stepper-container relative flex items-center bg-surface-ivory-subtle rounded-full p-0.5 border border-gold-hairline-border">
+                          <button
+                            type="button"
+                            disabled={currentQty === 0}
+                            onClick={() => updateCartItemQty(dish.id, -1)}
+                            className={`w-7 h-7 flex items-center justify-center rounded-full text-text-charcoal-primary hover:bg-gold-champagne-light active:scale-90 transition-all ${currentQty === 0 ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
+                          >
+                            <span className="material-symbols-outlined text-[16px]">remove</span>
+                          </button>
+                          <span className="qty-display font-title-md text-xs font-bold text-text-charcoal-primary min-w-[22px] text-center">
+                            {currentQty}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              addToCart(dish.id, 1);
+                              showToast(`Ajouté : ${dish.name}`);
+                            }}
+                            className="btn-plus relative w-7 h-7 flex items-center justify-center rounded-full bg-gold-royal-deep text-white shadow-sm hover:bg-primary active:scale-95 transition-all cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">add</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+
+          {/* Sticky Drawer Float Cart Summary Bar */}
+          {cartTotalQty > 0 && (
+            <div className="fixed bottom-20 inset-x-0 px-4 max-w-lg mx-auto z-40 transition-all duration-300">
+              <div className="bg-text-charcoal-primary text-white p-2.5 px-4 rounded-2xl shadow-[0_8px_28px_rgba(31,26,24,0.35)] border border-gold-royal-deep/40 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="relative w-9 h-9 rounded-full bg-gold-royal-deep flex items-center justify-center shadow-inner">
+                    <span className="material-symbols-outlined text-white text-[18px]">shopping_bag</span>
+                    <span className="absolute -top-1 -right-1 bg-white text-gold-royal-deep text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow-md">
+                      {cartTotalQty}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase tracking-wider text-gold-champagne-light font-medium block">Votre Sélection</span>
+                    <span className="font-title-lg text-white font-bold text-xs">{formatPrice(cartTotalPrice)}</span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => navigate('/cart')}
+                  className="bg-gradient-to-r from-gold-royal-deep to-primary hover:brightness-110 active:scale-95 text-white font-label-md text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-transform font-bold shadow-sm"
+                >
+                  <span>Commander</span>
+                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // --- SCREEN 4: DISH DETAIL & CUSTOMIZATION (Screen 4) ---
+    function DishDetailScreen() {
+      const { MENU_ITEMS, addToCart, showToast } = useApp();
+      const navigate = useNavigate();
+      const location = useLocation();
+
+      // extract id from path
+      const dishId = location.pathname.split('/').pop() || 'ndole';
+      const dish = MENU_ITEMS.find(d => d.id === dishId) || MENU_ITEMS[0];
+
+      const [quantity, setQuantity] = useState(1);
+      const [sideChoice, setSideChoice] = useState('plantain');
+      const [chiliChoice, setChiliChoice] = useState('moyen');
+      const [chefNote, setChefNote] = useState('');
+      const [isFav, setIsFav] = useState(false);
+      const [addedSuccess, setAddedSuccess] = useState(false);
+
+      const sideLabels = {
+        plantain: 'Plantain mûr vapeur',
+        miondo: 'Miondo traditionnel',
+        riz: 'Riz blanc parfumé du terroir',
+        bobolo: 'Bobolo artisanal'
+      };
+
+      const chiliLabels = {
+        doux: 'Doux',
+        moyen: 'Moyen',
+        a_part: 'À part'
+      };
+
+      const formatCFA = (amount) => amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
+
+      const handleAddToCart = () => {
+        addToCart(dish.id, quantity, {
+          side: sideLabels[sideChoice],
+          spice: chiliLabels[chiliChoice],
+          notes: chefNote
+        });
+        setAddedSuccess(true);
+        showToast(`${quantity}x ${dish.name} ajouté au panier !`);
+        setTimeout(() => setAddedSuccess(false), 2000);
+      };
+
+      return (
+        <div className="flex flex-col w-full pb-36">
+          {/* Top navigation row */}
+          <div className="flex items-center justify-between py-2 mb-2">
+            <button
+              onClick={() => navigate(-1)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-text-charcoal-primary shadow-sm active:scale-95 transition-transform text-xs font-semibold"
+            >
+              <span className="material-symbols-outlined text-[16px] text-gold-royal-deep">arrow_back_ios_new</span>
+              <span>Retour</span>
+            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => {
+                  if (navigator.share) {
+                    navigator.share({ title: dish.name, text: dish.desc }).catch(() => {});
+                  } else {
+                    showToast('Lien copié dans le presse-papier');
+                  }
+                }}
+                className="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center text-text-espresso-muted active:scale-90 transition-transform shadow-sm"
+              >
+                <span className="material-symbols-outlined text-[18px]">share</span>
+              </button>
+              <button
+                onClick={() => {
+                  setIsFav(!isFav);
+                  showToast(isFav ? 'Retiré des favoris' : 'Ajouté à vos favoris');
+                }}
+                className={`w-9 h-9 rounded-full flex items-center justify-center active:scale-90 transition-transform shadow-sm ${isFav ? 'bg-error-container/30 text-status-alert-crimson' : 'bg-gold-champagne-light text-gold-royal-deep'}`}
+              >
+                <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: isFav ? "'FILL' 1" : "'FILL' 0" }}>
+                  favorite
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Hero Image Section */}
+          <div className="relative w-full rounded-2xl overflow-hidden shadow-md bg-surface-container h-64 sm:h-72">
+            <img src={dish.image} alt={dish.name} className="w-full h-full object-cover" />
+            <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-text-charcoal-primary/85 backdrop-blur-md px-3 py-1 rounded-full shadow-md">
+              <span className="material-symbols-outlined text-gold-champagne-light text-[14px]">verified</span>
+              <span className="font-label-caps text-[10px] uppercase text-gold-champagne-light tracking-widest font-bold">SIGNATURE DU CHEF</span>
+            </div>
+            <div className="absolute bottom-3 right-3 bg-surface-card-pure/90 backdrop-blur-md px-3 py-1 rounded-full shadow-md flex items-center gap-1">
+              <span className="material-symbols-outlined text-gold-royal-deep text-[15px]">schedule</span>
+              <span className="font-label-md text-xs text-text-charcoal-primary font-bold">{dish.prepTime} de préparation</span>
+            </div>
+          </div>
+
+          {/* Title & Price Header */}
+          <div className="mt-3 bg-surface-card-pure p-4 rounded-2xl shadow-sm border border-gold-hairline-border/60">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="font-label-caps text-[10px] uppercase text-gold-royal-deep font-bold mb-1 flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[13px]">location_on</span> Terroir du Cameroun
+                </span>
+                <h2 className="font-headline-lg text-xl font-bold text-text-charcoal-primary">{dish.name}</h2>
+              </div>
+              <div className="text-right shrink-0">
+                <span className="font-headline-md text-xl font-bold text-gold-royal-deep">{formatCFA(dish.price)}</span>
+              </div>
+            </div>
+            <p className="font-body-md text-xs text-text-espresso-muted mt-2 leading-relaxed">
+              {dish.fullDesc}
+            </p>
+          </div>
+
+          {/* Ingredients */}
+          <div className="mt-3 bg-surface-card-pure p-4 rounded-2xl shadow-sm border border-gold-hairline-border/60">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="font-title-md text-xs font-bold text-text-charcoal-primary flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-gold-royal-deep text-[18px]">workspace_premium</span>
+                Composition &amp; Ingrédients Nobles
+              </h3>
+              <span className="font-label-caps text-[10px] text-gold-royal-deep bg-gold-champagne-light px-2 py-0.5 rounded-full font-bold uppercase">100% Frais</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {['Produits maraîchers locaux', 'Épices d\'Afrique centrale', 'Bouquet d\'aromates du terroir', 'Huiles pressées à froid'].map((ing, i) => (
+                <span key={i} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-surface-container-low text-text-charcoal-primary font-body-sm text-[11px]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-gold-royal-deep"></span> {ing}
+                </span>
+              ))}
+            </div>
+            <div className="mt-3 pt-2 border-t border-gold-hairline-border/40 flex items-center gap-1.5 text-text-espresso-muted">
+              <span className="material-symbols-outlined text-[16px] text-status-prep-amber">info</span>
+              <span className="font-body-sm text-[11px]">Préparation minute avec herbes fraîches du jour.</span>
+            </div>
+          </div>
+
+          {/* Side Dish Selector */}
+          <div className="mt-3 bg-surface-card-pure p-4 rounded-2xl shadow-sm border border-gold-hairline-border/60">
+            <div className="flex items-center justify-between mb-2">
+              <div>
+                <h3 className="font-title-md text-xs font-bold text-text-charcoal-primary">Choix de l'accompagnement</h3>
+                <p className="font-body-sm text-[11px] text-text-espresso-muted">1 garniture incluse</p>
+              </div>
+              <span className="font-label-caps text-[10px] text-gold-royal-deep bg-gold-champagne-light/70 px-2 py-0.5 rounded-full font-bold">Requis</span>
+            </div>
+            <div className="flex flex-col gap-2 mt-2">
+              {[
+                { id: 'plantain', title: 'Plantain mûr vapeur', sub: 'Fondant et naturellement caramélisé', rec: true },
+                { id: 'miondo', title: 'Miondo traditionnel', sub: 'Fins bâtonnets de manioc fermenté en feuilles' },
+                { id: 'riz', title: 'Riz blanc parfumé', sub: 'Grain long, vapeur à la citronnelle' },
+                { id: 'bobolo', title: 'Bobolo artisanal', sub: 'Gros bâton de manioc authentique' }
+              ].map(opt => (
+                <label
+                  key={opt.id}
+                  onClick={() => setSideChoice(opt.id)}
+                  className={`cursor-pointer flex items-center justify-between p-3 rounded-xl transition-all border ${sideChoice === opt.id ? 'bg-gold-champagne-light/40 border-gold-royal-deep/40 shadow-sm' : 'bg-surface-container-low border-transparent'}`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <input
+                      type="radio"
+                      name="side"
+                      checked={sideChoice === opt.id}
+                      onChange={() => setSideChoice(opt.id)}
+                      className="text-gold-royal-deep focus:ring-0"
+                    />
+                    <div>
+                      <div className="flex items-center gap-1.5 font-title-md text-xs font-bold text-text-charcoal-primary">
+                        <span>{opt.title}</span>
+                        {opt.rec && (
+                          <span className="font-label-caps text-[9px] uppercase bg-status-ready-sage/15 text-status-ready-sage px-1.5 py-0.5 rounded-full font-bold">
+                            Recommandé
+                          </span>
+                        )}
+                      </div>
+                      <span className="font-body-sm text-[11px] text-text-espresso-muted">{opt.sub}</span>
+                    </div>
+                  </div>
+                  <span className="font-label-caps text-[10px] uppercase text-gold-royal-deep font-bold">Inclus</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Chili Intensity */}
+          <div className="mt-3 bg-surface-card-pure p-4 rounded-2xl shadow-sm border border-gold-hairline-border/60">
+            <div className="flex items-center justify-between mb-2">
+              <div>
+                <h3 className="font-title-md text-xs font-bold text-text-charcoal-primary">Intensité du piment</h3>
+                <p className="font-body-sm text-[11px] text-text-espresso-muted">Adapté à votre palais</p>
+              </div>
+              <span className="material-symbols-outlined text-status-prep-amber text-[20px]">local_fire_department</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 mt-2">
+              {[
+                { id: 'doux', label: 'Doux', sub: 'Parfumé seul', icon: 'eco', color: 'text-status-ready-sage' },
+                { id: 'moyen', label: 'Moyen', sub: 'Équilibré', icon: 'local_fire_department', color: 'text-status-prep-amber' },
+                { id: 'a_part', label: 'À part', sub: 'En saucier', icon: 'ramen_dining', color: 'text-gold-royal-deep' }
+              ].map(lvl => (
+                <button
+                  type="button"
+                  key={lvl.id}
+                  onClick={() => setChiliChoice(lvl.id)}
+                  className={`p-2.5 rounded-xl flex flex-col items-center justify-center text-center transition-all border ${chiliChoice === lvl.id ? 'bg-gold-champagne-light/50 border-gold-royal-deep/40 shadow-sm' : 'bg-surface-container-low border-transparent'}`}
+                >
+                  <span className={`material-symbols-outlined text-[20px] ${lvl.color} mb-1`}>{lvl.icon}</span>
+                  <span className="font-label-md text-xs font-bold text-text-charcoal-primary">{lvl.label}</span>
+                  <span className="font-body-sm text-[10px] text-text-espresso-muted mt-0.5">{lvl.sub}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Instructions for kitchen */}
+          <div className="mt-3 bg-surface-card-pure p-4 rounded-2xl shadow-sm border border-gold-hairline-border/60">
+            <label className="flex items-center gap-1.5 font-title-md text-xs font-bold text-text-charcoal-primary mb-1">
+              <span className="material-symbols-outlined text-gold-royal-deep text-[18px]">edit_note</span>
+              Instructions pour la brigade
+            </label>
+            <p className="font-body-sm text-[11px] text-text-espresso-muted mb-2">Une préférence ou restriction alimentaire ?</p>
+            <textarea
+              rows="2"
+              value={chefNote}
+              onChange={(e) => setChefNote(e.target.value)}
+              placeholder="Ex: Cuisson bien saisie, sans sel ajouté..."
+              className="w-full bg-surface-container-low rounded-xl p-2.5 text-xs text-text-charcoal-primary focus:outline-none focus:ring-1 focus:ring-primary-container resize-none"
+            />
+          </div>
+
+          {/* Fixed bottom add bar */}
+          <div className="fixed bottom-20 inset-x-0 z-40 px-4 max-w-lg mx-auto">
+            <div className="bg-surface-card-pure/95 backdrop-blur-xl p-2.5 rounded-2xl shadow-[0_8px_32px_rgba(44,37,35,0.14)] border border-gold-hairline-border flex items-center gap-3">
+              <div className="flex items-center justify-between bg-surface-container-low rounded-xl px-2 py-1 h-[46px] shrink-0 w-28">
+                <button
+                  type="button"
+                  disabled={quantity <= 1}
+                  onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                  className="w-8 h-8 flex items-center justify-center text-text-espresso-muted disabled:opacity-40 rounded-lg active:scale-90 transition-transform"
+                >
+                  <span className="material-symbols-outlined text-[18px]">remove</span>
+                </button>
+                <span className="font-title-lg text-sm font-bold text-text-charcoal-primary px-1">{quantity}</span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity(q => q + 1)}
+                  className="w-8 h-8 flex items-center justify-center text-gold-royal-deep rounded-lg active:scale-90 transition-transform"
+                >
+                  <span className="material-symbols-outlined text-[18px]">add</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                className="flex-1 h-[46px] px-4 rounded-xl bg-gradient-to-r from-primary-container to-gold-royal-deep text-white font-label-lg text-xs font-bold flex items-center justify-between shadow-md active:scale-[0.98] transition-all"
+              >
+                <span className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[18px]">
+                    {addedSuccess ? 'check_circle' : 'dinner_dining'}
+                  </span>
+                  <span>{addedSuccess ? 'Ajouté !' : 'Ajouter'}</span>
+                </span>
+                <span>{formatCFA(dish.price * quantity)}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- SCREEN 5 & SCREEN 7: CART & ORDER SUMMARY (Screen 7) ---
+    function CartScreen() {
+      const { cart, updateCartItemQty, removeCartItem, cartTotalPrice, cartTotalQty, MENU_ITEMS, table, showToast } = useApp();
+      const navigate = useNavigate();
+      const [orderNotes, setOrderNotes] = useState('');
+      const [orderSubmitted, setOrderSubmitted] = useState(false);
+
+      const formatFCFA = (val) => val.toLocaleString('fr-FR') + ' FCFA';
+
+      const handleConfirmOrder = () => {
+        if (cartTotalQty === 0) {
+          showToast('Votre panier est vide');
+          return;
+        }
+        setOrderSubmitted(true);
+        showToast('Commande transmise au serveur Paul !');
+        setTimeout(() => {
+          navigate('/tracking');
+        }, 1200);
+      };
+
+      return (
+        <div className="flex flex-col w-full pb-32">
+          {/* Table summary card */}
+          <div className="bg-surface-card-pure rounded-2xl p-4 shadow-sm border border-gold-hairline-border/60 relative overflow-hidden mb-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="font-label-caps text-[10px] text-gold-royal-deep uppercase font-bold tracking-wider">Récapitulatif en cours</span>
+                <h2 className="font-headline-md text-xl font-bold text-text-charcoal-primary mt-0.5">Votre Commande</h2>
+              </div>
+              <div className="text-right">
+                <span className="px-2.5 py-1 rounded-full bg-gold-champagne-light text-primary font-label-caps text-[11px] font-bold">
+                  Table {table.number}
+                </span>
+                <p className="font-body-sm text-[11px] text-text-espresso-muted mt-1">{table.name}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Cart items */}
+          <div className="flex items-center justify-between px-1 mb-2">
+            <span className="font-label-caps text-xs text-text-espresso-muted uppercase font-bold tracking-wider">
+              {cartTotalQty} plat{cartTotalQty > 1 ? 's' : ''} sélectionné{cartTotalQty > 1 ? 's' : ''}
+            </span>
+            <Link to="/menu" className="font-label-md text-xs text-gold-royal-deep font-bold hover:underline">
+              + Ajouter des mets
+            </Link>
+          </div>
+
+          {cartTotalQty === 0 ? (
+            <div className="p-8 text-center bg-surface-card-pure rounded-2xl border border-gold-hairline-border/60 my-4">
+              <span className="material-symbols-outlined text-4xl text-outline-variant mb-2">shopping_bag</span>
+              <p className="font-title-md text-sm font-bold text-text-charcoal-primary">Votre panier est encore vide</p>
+              <p className="font-body-sm text-xs text-text-espresso-muted mt-1">Découvrez les créations raffinées de notre chef.</p>
+              <Link to="/menu" className="mt-4 inline-flex px-4 py-2 rounded-xl bg-gold-royal-deep text-white text-xs font-bold">
+                Parcourir le menu
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3 mb-4">
+              {Object.entries(cart).map(([dishId, item]) => {
+                const dish = MENU_ITEMS.find(d => d.id === dishId);
+                if (!dish) return null;
+                return (
+                  <article key={dishId} className="bg-surface-card-pure rounded-xl p-3.5 shadow-sm border border-gold-hairline-border/60">
+                    <div className="flex gap-3">
+                      <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-surface-container relative">
+                        <img className="w-full h-full object-cover" src={dish.image} alt={dish.name} />
+                      </div>
+                      <div className="flex flex-col flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-1">
+                          <h3 className="font-headline-sm text-sm font-bold text-text-charcoal-primary truncate">{dish.name}</h3>
+                          <button
+                            type="button"
+                            onClick={() => removeCartItem(dishId)}
+                            className="w-7 h-7 flex items-center justify-center rounded-full bg-surface-container-low text-text-espresso-muted hover:text-error active:scale-95 transition-colors"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">delete</span>
+                          </button>
+                        </div>
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {item.side && (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-surface-ivory-subtle text-text-espresso-muted font-body-sm text-[10px]">
+                              {item.side}
+                            </span>
+                          )}
+                          {item.spice && (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-surface-ivory-subtle text-text-espresso-muted font-body-sm text-[10px]">
+                              Piment: {item.spice}
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-2.5 flex items-center justify-between">
+                          <span className="font-title-lg text-xs font-bold text-text-charcoal-primary">
+                            {formatFCFA(dish.price * item.qty)}
+                          </span>
+                          <div className="flex items-center gap-1 bg-surface-container-low rounded-full px-1 py-0.5">
+                            <button
+                              type="button"
+                              onClick={() => updateCartItemQty(dishId, -1)}
+                              className="w-6 h-6 flex items-center justify-center rounded-full bg-surface-card-pure text-text-charcoal-primary shadow-sm active:scale-90"
+                            >
+                              <span className="material-symbols-outlined text-[14px]">remove</span>
+                            </button>
+                            <span className="font-title-md text-xs px-1 min-w-[16px] text-center font-bold text-text-charcoal-primary">
+                              {item.qty}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => updateCartItemQty(dishId, 1)}
+                              className="w-6 h-6 flex items-center justify-center rounded-full bg-primary-container text-on-primary-container shadow-sm active:scale-90"
+                            >
+                              <span className="material-symbols-outlined text-[14px]">add</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Notes for chef */}
+          <section className="bg-surface-card-pure rounded-xl p-3.5 shadow-sm border border-gold-hairline-border/60 mb-4">
+            <div className="flex items-center gap-1.5 mb-1">
+              <span className="material-symbols-outlined text-primary text-[18px]">restaurant_menu</span>
+              <label className="font-title-md text-xs font-bold text-text-charcoal-primary">
+                Un mot pour la cuisine ou le serveur ?
+              </label>
+            </div>
+            <textarea
+              rows="2"
+              value={orderNotes}
+              onChange={(e) => setOrderNotes(e.target.value)}
+              placeholder="Ex: Sauce piment servie séparément, cuisson bien dorée..."
+              className="w-full bg-surface-ivory-subtle rounded-xl p-2.5 text-xs text-text-charcoal-primary focus:outline-none focus:ring-1 focus:ring-primary-container resize-none"
+            />
+          </section>
+
+          {/* Price breakdown */}
+          <section className="bg-surface-card-pure rounded-xl p-3.5 shadow-sm border border-gold-hairline-border/60 mb-4">
+            <div className="flex justify-between items-baseline">
+              <div>
+                <span className="font-title-lg text-xs font-bold text-text-charcoal-primary block">Total Commande</span>
+                <span className="text-[10px] text-text-espresso-muted">TVA &amp; Service inclus</span>
+              </div>
+              <span className="font-headline-md text-xl font-bold text-gold-royal-deep">
+                {formatFCFA(cartTotalPrice)}
+              </span>
+            </div>
+          </section>
+
+          {/* Fixed bottom order trigger button */}
+          <div className="fixed bottom-20 inset-x-0 z-40 px-4 max-w-lg mx-auto">
+            <button
+              type="button"
+              disabled={cartTotalQty === 0 || orderSubmitted}
+              onClick={handleConfirmOrder}
+              className="w-full min-h-[50px] py-2 px-4 rounded-xl bg-gradient-to-r from-primary-container to-gold-royal-deep text-white font-label-lg text-xs uppercase tracking-wider flex flex-col items-center justify-center gap-0.5 shadow-md active:scale-[0.98] transition-all disabled:opacity-50"
+            >
+              <span className="flex items-center gap-2 font-title-lg text-xs font-bold">
+                <span className="material-symbols-outlined text-[18px]">room_service</span>
+                <span>{orderSubmitted ? 'Transmission en cours...' : 'Envoyer la commande au serveur'}</span>
+              </span>
+              <span className="font-body-sm text-[10px] text-white/90 normal-case">
+                Le serveur valide puis transmet immédiatement en cuisine
+              </span>
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // --- SCREEN 6 & SCREEN 5: KITCHEN TRACKING / SUIVI EN CUISINE (Screen 5) ---
+    function TrackingScreen() {
+      const { table, triggerCallWaiter } = useApp();
+      const navigate = useNavigate();
+      const [detailsOpen, setDetailsOpen] = useState(false);
+
+      return (
+        <div className="flex flex-col w-full pb-24 gap-4">
+          {/* Active order card */}
+          <div className="bg-surface-card-pure rounded-2xl p-4 shadow-sm border border-gold-hairline-border/60 relative overflow-hidden">
+            <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-gold-champagne-light opacity-50 blur-2xl pointer-events-none"></div>
+            <div className="flex items-center justify-between relative z-10">
+              <div className="flex flex-col">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-label-caps text-[10px] uppercase text-gold-royal-deep font-bold">Commande en cours</span>
+                  <span className="w-2 h-2 rounded-full bg-status-prep-amber animate-ping"></span>
+                </div>
+                <h2 className="font-headline-md text-xl font-bold text-text-charcoal-primary mt-0.5">Ticket #CMD-248</h2>
+              </div>
+              <div className="flex flex-col items-end">
+                <span className="px-2 py-0.5 rounded-full bg-gold-champagne-light text-primary font-bold text-[10px]">Table {table.number}</span>
+                <span className="font-body-sm text-[11px] text-text-espresso-muted mt-0.5">Lancée à 12:40</span>
+              </div>
+            </div>
+
+            <div className="mt-3 p-3 rounded-xl bg-surface-ivory-subtle flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center shrink-0 shadow-sm">
+                <span className="material-symbols-outlined text-[18px]">restaurant_menu</span>
+              </div>
+              <div>
+                <span className="font-title-md text-xs font-bold text-text-charcoal-primary block">En cuisine — Brigade à l'œuvre</span>
+                <p className="font-body-sm text-[11px] text-text-espresso-muted">
+                  Vérifiée par le serveur {table.server} et en préparation soignée par le chef.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Service progression stepper */}
+          <div className="bg-surface-card-pure rounded-2xl p-4 shadow-sm border border-gold-hairline-border/60">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-headline-sm text-sm font-bold text-text-charcoal-primary">Progression du service</h3>
+              <span className="font-label-md text-[11px] text-gold-royal-deep bg-gold-champagne-light px-2 py-0.5 rounded-full font-bold">
+                Étape 2 sur 3
+              </span>
+            </div>
+
+            <div className="flex flex-col relative gap-3">
+              <div className="absolute left-[18px] top-4 bottom-4 w-[2px] bg-surface-container-high"></div>
+
+              {/* Step 1: Validated */}
+              <div className="flex items-start gap-3 relative z-10">
+                <div className="w-9 h-9 rounded-full bg-status-ready-sage text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <span className="material-symbols-outlined text-[18px]">check</span>
+                </div>
+                <div className="pt-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-title-md text-xs font-bold text-text-charcoal-primary">1. En attente</span>
+                    <span className="font-label-caps text-[10px] text-status-ready-sage uppercase font-bold">Validée</span>
+                  </div>
+                  <p className="font-body-sm text-[11px] text-text-espresso-muted">Transmise par {table.server} à 12h42</p>
+                </div>
+              </div>
+
+              {/* Step 2: In Prep (ACTIVE) */}
+              <div className="flex items-start gap-3 relative z-10">
+                <div className="relative flex items-center justify-center shrink-0">
+                  <div className="absolute w-11 h-11 rounded-full bg-status-prep-amber opacity-25 animate-pulse"></div>
+                  <div className="w-9 h-9 rounded-full bg-status-prep-amber text-white flex items-center justify-center shadow-md relative z-10">
+                    <span className="material-symbols-outlined text-[18px]">cooking</span>
+                  </div>
+                </div>
+                <div className="pt-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-title-md text-xs font-bold text-primary">2. En préparation</span>
+                    <span className="px-1.5 py-0.5 rounded bg-gold-champagne-light text-primary font-label-caps text-[10px] font-bold animate-pulse">
+                      En cours
+                    </span>
+                  </div>
+                  <p className="font-body-sm text-[11px] text-text-charcoal-primary mt-0.5">Mijotage et dressage soigné</p>
+                  <div className="flex items-center gap-1 mt-0.5 text-gold-royal-deep">
+                    <span className="material-symbols-outlined text-[14px]">schedule</span>
+                    <span className="font-body-sm text-[11px] font-bold">Temps estimé : ~14 minutes</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Step 3: Complete */}
+              <div className="flex items-start gap-3 relative z-10 opacity-50">
+                <div className="w-9 h-9 rounded-full bg-surface-container text-text-espresso-muted flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-[18px]">room_service</span>
+                </div>
+                <div className="pt-0.5">
+                  <span className="font-title-md text-xs font-bold text-text-espresso-muted">3. Terminée</span>
+                  <p className="font-body-sm text-[11px] text-text-espresso-muted">Prête et servie à votre table</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Waiter service call button */}
+          <div className="bg-surface-card-pure rounded-2xl p-4 shadow-sm border border-gold-hairline-border/60 flex flex-col gap-2">
+            <h3 className="font-title-lg text-xs font-bold text-text-charcoal-primary flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-primary text-[18px]">notifications_active</span>
+              Service attentif à table
+            </h3>
+            <p className="font-body-sm text-[11px] text-text-espresso-muted">
+              Besoin d'eau minérale, d'un couvert en plus ou d'une précision ? Votre serveur est alerté.
+            </p>
+            <button
+              onClick={triggerCallWaiter}
+              type="button"
+              className="w-full min-h-[46px] rounded-xl bg-gradient-to-r from-primary-container to-gold-royal-deep text-white font-label-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-transform"
+            >
+              <span className="material-symbols-outlined text-[18px]">concierge</span>
+              <span>Appeler le serveur</span>
+            </button>
+          </div>
+
+          {/* Collapsible Dishes Details */}
+          <div className="bg-surface-card-pure rounded-2xl p-4 shadow-sm border border-gold-hairline-border/60 flex flex-col">
+            <button
+              type="button"
+              onClick={() => setDetailsOpen(!detailsOpen)}
+              className="flex items-center justify-between w-full text-left"
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-gold-royal-deep text-[18px]">lunch_dining</span>
+                <span className="font-title-lg text-xs font-bold text-text-charcoal-primary">Détail des plats commandés (4)</span>
+              </div>
+              <span className={`material-symbols-outlined text-text-espresso-muted text-[20px] transition-transform ${detailsOpen ? 'rotate-180' : ''}`}>
+                expand_more
+              </span>
+            </button>
+
+            {detailsOpen && (
+              <div className="flex flex-col gap-2.5 pt-3 mt-2 border-t border-gold-hairline-border/40">
+                <div className="flex items-center gap-2.5 p-2 rounded-xl bg-surface-ivory-subtle">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex justify-between">
+                      <span className="font-title-md text-xs font-bold text-text-charcoal-primary">Ndolé Royal Crevettes</span>
+                      <span className="font-title-md text-xs font-bold text-gold-royal-deep">14 500 F</span>
+                    </div>
+                    <span className="text-[10px] text-text-espresso-muted block">Garniture: Plantain vapeur</span>
+                    <span className="text-[9px] uppercase font-bold text-status-prep-amber flex items-center gap-1 mt-0.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-status-prep-amber"></span> En mijotage
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5 p-2 rounded-xl bg-surface-ivory-subtle">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex justify-between">
+                      <span className="font-title-md text-xs font-bold text-text-charcoal-primary">Bar Braisé du Kribi</span>
+                      <span className="font-title-md text-xs font-bold text-gold-royal-deep">16 000 F</span>
+                    </div>
+                    <span className="text-[10px] text-text-espresso-muted block">Garniture: Bobolo artisanal</span>
+                    <span className="text-[9px] uppercase font-bold text-status-prep-amber flex items-center gap-1 mt-0.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-status-prep-amber"></span> Sur le grill
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5 p-2 rounded-xl bg-surface-ivory-subtle">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex justify-between">
+                      <span className="font-title-md text-xs font-bold text-text-charcoal-primary">2x Jus de Foléré Prestige</span>
+                      <span className="font-title-md text-xs font-bold text-gold-royal-deep">8 000 F</span>
+                    </div>
+                    <span className="text-[9px] uppercase font-bold text-status-ready-sage flex items-center gap-1 mt-0.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-status-ready-sage"></span> Au bar - Prêt
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Link to Checkout / Addition */}
+          <Link
+            to="/bill"
+            className="w-full py-3 rounded-xl bg-surface-container-low text-text-charcoal-primary font-bold text-xs flex items-center justify-center gap-2 border border-gold-hairline-border active:scale-95 transition-transform"
+          >
+            <span className="material-symbols-outlined text-[18px]">receipt_long</span>
+            <span>Voir l'addition &amp; Laisser un avis</span>
+          </Link>
+        </div>
+      );
+    }
+
+    // --- SCREEN 8: BILL, PAYMENT & FEEDBACK (Screen 8) ---
+    function BillScreen() {
+      const { table, showToast } = useApp();
+      const [isPaid, setIsPaid] = useState(false);
+      const [rating, setRating] = useState(5);
+      const [receiptOpen, setReceiptOpen] = useState(true);
+      const [serverAlerted, setServerAlerted] = useState(false);
+      const [selectedAspects, setSelectedAspects] = useState(['Saveurs authentiques', 'Service attentionné de Paul']);
+      const [reviewText, setReviewText] = useState('');
+      const [reviewSent, setReviewSent] = useState(false);
+
+      const ratingPhrases = {
+        1: '« Expérience mitigée »',
+        2: '« Des points à améliorer »',
+        3: '« Agréable dégustation »',
+        4: '« Très belle table raffinée »',
+        5: '« Une table exceptionnelle ! »'
+      };
+
+      const toggleAspect = (aspect) => {
+        setSelectedAspects(prev =>
+          prev.includes(aspect) ? prev.filter(a => a !== aspect) : [...prev, aspect]
+        );
+      };
+
+      const handleCallPayment = () => {
+        setServerAlerted(true);
+        showToast(`Paul a été alerté pour la Table ${table.number} avec le terminal.`);
+      };
+
+      const handleSubmitReview = (e) => {
+        e.preventDefault();
+        setReviewSent(true);
+        showToast('Mille mercis pour votre généreuse appréciation !');
+      };
+
+      return (
+        <div className="flex flex-col w-full pb-24 gap-4">
+          {/* Top ticket card */}
+          <div className="bg-surface-card-pure rounded-2xl p-4 shadow-sm border border-gold-hairline-border/60 relative overflow-hidden">
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="px-2 py-0.5 rounded-full bg-surface-ivory-subtle text-gold-royal-deep font-label-caps text-[10px] uppercase font-bold">
+                    Table {table.number}
+                  </span>
+                  <span className="text-[11px] text-text-espresso-muted">· {table.name}</span>
+                </div>
+                <h2 className="font-headline-md text-xl font-bold text-text-charcoal-primary mt-1">Addition &amp; Avis</h2>
+                <p className="font-body-sm text-[11px] text-text-espresso-muted">
+                  Note N° <span className="font-bold text-text-charcoal-primary">#ADD-2026-08</span> · Émise à 14h10
+                </p>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-gold-champagne-light flex items-center justify-center text-primary-container shrink-0">
+                <span className="material-symbols-outlined text-[20px]">restaurant</span>
+              </div>
+            </div>
+
+            {/* Payment status badge box */}
+            <div className="mt-3 p-3 rounded-xl bg-surface-ivory-subtle flex items-start gap-2.5">
+              <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${isPaid ? 'bg-status-ready-sage/20 text-status-ready-sage' : 'bg-primary-container/20 text-status-prep-amber'}`}>
+                <span className="material-symbols-outlined text-[18px]">
+                  {isPaid ? 'verified' : 'hourglass_top'}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between">
+                  <span className={`font-label-caps text-[10px] uppercase font-bold ${isPaid ? 'text-status-ready-sage' : 'text-status-prep-amber'}`}>
+                    {isPaid ? 'Réglé & Validé par Paul' : 'En attente de règlement'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsPaid(!isPaid);
+                      showToast(!isPaid ? 'Statut : Facture Réglée' : 'Statut : En attente');
+                    }}
+                    className="text-primary font-label-md text-[11px] font-bold hover:underline"
+                  >
+                    Changer l'état
+                  </button>
+                </div>
+                <p className="font-body-sm text-[11px] text-text-espresso-muted mt-0.5">
+                  {isPaid
+                    ? 'Paiement enregistré avec succès. Merci d\'avoir partagé ce moment avec nous.'
+                    : `Règlement auprès du serveur ${table.server} à table. Espèces, Orange Money ou MTN MoMo.`}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Grand total & receipt accordion */}
+          <div className="bg-surface-card-pure rounded-2xl p-4 shadow-sm border border-gold-hairline-border/60">
+            <div className="flex items-baseline justify-between">
+              <div>
+                <span className="font-label-caps text-[10px] uppercase text-text-espresso-muted tracking-widest font-bold">Montant Total Net</span>
+                <div className="font-headline-display-mobile text-2xl font-bold text-text-charcoal-primary">
+                  31 500 <span className="font-title-lg text-sm text-gold-royal-deep">FCFA</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReceiptOpen(!receiptOpen)}
+                className="flex items-center gap-1 text-primary font-label-md text-xs py-1 px-2.5 rounded-full bg-gold-champagne-light/60 font-bold"
+              >
+                <span>{receiptOpen ? 'Masquer' : 'Détails'}</span>
+                <span className={`material-symbols-outlined text-[16px] transition-transform ${receiptOpen ? 'rotate-180' : ''}`}>expand_more</span>
+              </button>
+            </div>
+
+            {receiptOpen && (
+              <div className="space-y-2 pt-3 mt-3 border-t border-gold-hairline-border/40 text-xs">
+                <div className="flex justify-between py-0.5">
+                  <span className="text-text-charcoal-primary font-medium">1x Ndolé Royal aux Crevettes</span>
+                  <span className="font-bold text-text-charcoal-primary">14 500 F</span>
+                </div>
+                <div className="flex justify-between py-0.5">
+                  <span className="text-text-charcoal-primary font-medium">1x Poulet DG Festif façon Chef</span>
+                  <span className="font-bold text-text-charcoal-primary">13 000 F</span>
+                </div>
+                <div className="flex justify-between py-0.5">
+                  <span className="text-text-charcoal-primary font-medium">2x Jus de Foléré Infusé</span>
+                  <span className="font-bold text-text-charcoal-primary">4 000 F</span>
+                </div>
+                <div className="pt-2 border-t border-gold-hairline-border/30 text-[11px] text-text-espresso-muted flex justify-between">
+                  <span>TVA &amp; Service inclus</span>
+                  <span>2 864 FCFA</span>
+                </div>
+              </div>
+            )}
+
+            <div className="pt-3">
+              <button
+                type="button"
+                disabled={isPaid}
+                onClick={handleCallPayment}
+                className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-surface-ivory-subtle text-primary font-label-lg text-xs font-bold flex items-center justify-center gap-2 hover:bg-gold-champagne-light disabled:opacity-40"
+              >
+                <span className="material-symbols-outlined text-[18px]">notifications_active</span>
+                <span>{serverAlerted ? 'Serveur en route vers la table' : 'Demander l\'encaissement à table'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Guest Feedback & Rating */}
+          <div className="bg-surface-card-pure rounded-2xl p-4 shadow-sm border border-gold-hairline-border/60">
+            <div className="mb-2">
+              <span className="font-label-caps text-[10px] uppercase tracking-wider text-gold-royal-deep font-bold">Votre Avis Compte</span>
+              <h3 className="font-headline-md text-base font-bold text-text-charcoal-primary mt-0.5">L'Expérience Gastronomique</h3>
+            </div>
+
+            {/* Stars */}
+            <div className="bg-surface-ivory-subtle rounded-xl p-3 flex flex-col items-center justify-center text-center my-2">
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map(star => (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => setRating(star)}
+                    className="p-1 text-primary-container active:scale-125 transition-transform"
+                  >
+                    <span className="material-symbols-outlined text-[30px]" style={{ fontVariationSettings: star <= rating ? "'FILL' 1" : "'FILL' 0" }}>
+                      star
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className="font-headline-sm text-xs text-gold-royal-deep italic font-bold mt-1">
+                {ratingPhrases[rating]}
+              </p>
+            </div>
+
+            {/* Aspects Chips */}
+            <div className="space-y-1.5 my-3">
+              <span className="font-label-caps text-[10px] uppercase text-text-espresso-muted tracking-wider font-bold">Ce qui vous a conquis :</span>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  'Saveurs authentiques',
+                  'Cuisson parfaite du poisson & poulet',
+                  'Service attentionné de Paul',
+                  'Ambiance feutrée & jazz',
+                  'Dressage soigné'
+                ].map(aspect => {
+                  const isSelected = selectedAspects.includes(aspect);
+                  return (
+                    <button
+                      key={aspect}
+                      type="button"
+                      onClick={() => toggleAspect(aspect)}
+                      className={`px-3 py-1 rounded-full text-xs transition-all ${isSelected ? 'bg-text-charcoal-primary text-gold-champagne-light font-bold' : 'bg-surface-ivory-subtle text-text-espresso-muted'}`}
+                    >
+                      {aspect}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Review form */}
+            <form onSubmit={handleSubmitReview} className="space-y-2 mt-2">
+              <label className="font-label-md text-xs text-text-charcoal-primary block font-bold">
+                Remarque pour le Chef et l'équipe
+              </label>
+              <textarea
+                rows="2"
+                disabled={reviewSent}
+                value={reviewText}
+                onChange={(e) => setReviewText(e.target.value)}
+                placeholder="Un mot sur la sauce Ndolé, l'accueil chaleureux..."
+                className="w-full bg-surface-ivory-subtle rounded-xl p-2.5 text-xs text-text-charcoal-primary focus:outline-none focus:ring-1 focus:ring-primary-container resize-none"
+              />
+
+              <button
+                type="submit"
+                disabled={reviewSent}
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-primary-container to-gold-royal-deep text-white font-label-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all disabled:opacity-50"
+              >
+                <span className="material-symbols-outlined text-[18px]">
+                  {reviewSent ? 'favorite' : 'send'}
+                </span>
+                <span>{reviewSent ? 'Avis transmis avec gratitude !' : 'Envoyer mon avis au Chef'}</span>
+              </button>
+            </form>
+          </div>
+
+          {/* Payment strips */}
+          <div className="bg-surface-ivory-subtle/70 rounded-xl p-3 flex flex-col items-center justify-center text-center space-y-1.5 border border-gold-hairline-border/40">
+            <span className="font-label-caps text-[10px] uppercase tracking-wider text-text-espresso-muted font-bold">Moyens acceptés à table</span>
+            <div className="flex items-center justify-center gap-2 flex-wrap text-text-charcoal-primary font-label-md text-[11px] font-bold">
+              <span className="flex items-center gap-1 bg-surface-card-pure px-2 py-0.5 rounded-md shadow-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-status-prep-amber"></span> Orange Money
+              </span>
+              <span className="flex items-center gap-1 bg-surface-card-pure px-2 py-0.5 rounded-md shadow-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary-container"></span> MTN MoMo
+              </span>
+              <span className="flex items-center gap-1 bg-surface-card-pure px-2 py-0.5 rounded-md shadow-xs">
+                <span className="material-symbols-outlined text-[12px]">credit_card</span> Carte CB
+              </span>
+              <span className="flex items-center gap-1 bg-surface-card-pure px-2 py-0.5 rounded-md shadow-xs">
+                <span className="material-symbols-outlined text-[12px]">attach_money</span> Espèces
+              </span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- MAIN APP ROUTING & LAYOUT WRAPPER ---
+    function App() {
+      const location = useLocation();
+
+      // Screen title according to route
+      const getTitle = (path) => {
+        if (path === '/') return 'Bienvenue Table';
+        if (path === '/table-select') return 'Sélection de Table';
+        if (path.startsWith('/dish')) return 'Détail Gastronomique';
+        if (path === '/menu') return 'Menu Gastronomique';
+        if (path === '/cart') return 'Panier & Commande';
+        if (path === '/tracking') return 'Suivi En Cuisine';
+        if (path === '/bill') return 'Addition & Avis';
+        return 'Les Délices';
+      };
+
+      return (
+        <div className="bg-surface min-h-screen text-on-surface flex flex-col">
+          <Header title={getTitle(location.pathname)} />
+
+          <main className="flex-1 w-full max-w-lg mx-auto px-4 pt-20 pb-20">
+            <Routes>
+              <Route path="/" element={<HomeScreen />} />
+              <Route path="/table-select" element={<TableSelectScreen />} />
+              <Route path="/menu" element={<MenuScreen />} />
+              <Route path="/dish/:id" element={<DishDetailScreen />} />
+              <Route path="/cart" element={<CartScreen />} />
+              <Route path="/tracking" element={<TrackingScreen />} />
+              <Route path="/bill" element={<BillScreen />} />
+            </Routes>
+          </main>
+
+          <BottomNav />
+          <GlobalToast />
+        </div>
+      );
+    }
+
+    // --- ROOT RENDER ---
+    const container = document.getElementById('root');
+    const root = createRoot(container);
+    root.render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppProvider>
+          <App />
+        </AppProvider>
+      </MemoryRouter>
+    );
+  </script>
+</body>
+</html>

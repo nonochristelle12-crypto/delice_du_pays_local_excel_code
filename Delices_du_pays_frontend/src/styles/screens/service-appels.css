@@ -1,0 +1,238 @@
+/* =========================================================
+   Espace service — fil des appels serveur
+   ========================================================= */
+
+.appels-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 14px;
+}
+
+.appels-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.appels-intro__titre {
+  color: var(--ink-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.appels-intro__compte {
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+
+.appels-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.appel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid rgba(232, 216, 176, 0.62);
+  border-radius: 16px;
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.appel-card--urgent {
+  border-color: rgba(217, 119, 6, 0.28);
+}
+
+.appel-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.appel-card__identite {
+  min-width: 0;
+}
+
+.appel-card__table {
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.appel-card__meta {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.appel-card__temps {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.appel-card__temps--urgent {
+  background: rgba(217, 119, 6, 0.1);
+  color: var(--amber);
+}
+
+.appel-card__temps--modere {
+  background: var(--surface-warm);
+  color: var(--gold-deep);
+}
+
+.appel-card__temps--recent {
+  background: rgba(45, 106, 79, 0.1);
+  color: var(--sage);
+}
+
+.appel-card__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.appel-card--urgent .appel-card__dot {
+  animation: appel-pulse 1.6s ease-in-out infinite;
+}
+
+.appel-card__message {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--surface-warm);
+}
+
+.appel-card__message p {
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.appel-card__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 1px solid rgba(232, 216, 176, 0.75);
+  border-radius: 11px;
+  background: var(--surface-warm);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.appel-card__action:hover {
+  background: var(--champagne);
+}
+
+.appel-card__action:active {
+  transform: scale(0.99);
+}
+
+.appel-card__action .material-symbols-outlined {
+  color: var(--gold-deep);
+  font-size: 19px;
+}
+
+.appels-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 34px 24px 30px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.appels-vide__icone {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: rgba(45, 106, 79, 0.1);
+  color: var(--sage);
+  place-items: center;
+}
+
+.appels-vide__icone .material-symbols-outlined {
+  font-size: 26px;
+}
+
+.appels-vide__titre {
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.appels-vide__texte {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+@keyframes appel-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 359px) {
+  .appel-card {
+    padding: 13px;
+  }
+
+  .appel-card__table {
+    font-size: 20px;
+  }
+
+  .appel-card__message p {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appel-card--urgent .appel-card__dot {
+    animation: none;
+  }
+}

@@ -1,0 +1,556 @@
+/* =========================================================
+   Écran 5 — Commande
+   ========================================================= */
+
+.commande-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 110px;
+}
+
+/* ---------- En-tête de récapitulatif ---------- */
+
+.commande-hero {
+  position: relative;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(232, 216, 176, 0.7);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.commande-hero::after {
+  position: absolute;
+  right: -30px;
+  bottom: -44px;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: rgba(247, 238, 214, 0.6);
+  content: '';
+  pointer-events: none;
+}
+
+.commande-hero .eyebrow {
+  position: relative;
+  z-index: 1;
+  font-size: 9.5px;
+  letter-spacing: 0.13em;
+}
+
+.commande-hero__title {
+  position: relative;
+  z-index: 1;
+  margin-top: 5px;
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+/* ---------- Bandeau de section ---------- */
+
+.commande-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px 0;
+}
+
+.commande-list-head__label {
+  color: var(--ink-muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.commande-list-head__brand {
+  color: var(--gold-dark);
+  font-family: var(--font-title);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Cartes articles ---------- */
+
+.commande-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.commande-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgba(232, 216, 176, 0.65);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.commande-item__media {
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+}
+
+.commande-item__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.commande-item__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.commande-item__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.commande-item__title {
+  display: -webkit-box;
+  flex: 1;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.commande-item__delete {
+  display: grid;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+  place-items: center;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.commande-item__delete:hover {
+  background: #f6e3e1;
+  color: var(--crimson);
+}
+
+.commande-item__delete:active {
+  transform: scale(0.9);
+}
+
+.commande-item__delete .material-symbols-outlined {
+  font-size: 17px;
+}
+
+.commande-item__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.commande-item__chip {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--surface-warm);
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commande-item__chip--note {
+  font-style: italic;
+}
+
+.commande-item__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.commande-item__price {
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.commande-item__price span {
+  color: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Compteur de quantité ---------- */
+
+.commande-qty {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface-warm);
+}
+
+.commande-qty__btn {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--surface-card);
+  box-shadow: 0 1px 3px rgba(44, 37, 35, 0.1);
+  color: var(--gold-deep);
+  place-items: center;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.commande-qty__btn:active {
+  transform: scale(0.9);
+}
+
+.commande-qty__btn .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.commande-qty__btn--plus {
+  background: var(--gold-dark);
+  color: #fff;
+}
+
+.commande-qty__btn--plus:hover {
+  background: var(--gold-deep);
+}
+
+.commande-qty__value {
+  min-width: 22px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------- Note pour la cuisine ---------- */
+
+.commande-note {
+  padding: 16px;
+  border: 1px solid rgba(232, 216, 176, 0.7);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.commande-note__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.commande-note__head .material-symbols-outlined {
+  flex-shrink: 0;
+  color: var(--gold-dark);
+  font-size: 19px;
+}
+
+.commande-note__title {
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.commande-note__hint {
+  margin-top: 5px;
+  color: var(--ink-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.commande-note__field-wrap {
+  position: relative;
+  margin-top: 10px;
+}
+
+.commande-note__field {
+  width: 100%;
+  min-height: 84px;
+  padding: 11px 12px 24px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.55;
+  resize: none;
+}
+
+.commande-note__field::placeholder {
+  color: rgba(110, 98, 89, 0.6);
+}
+
+.commande-note__field:focus {
+  border-color: var(--gold);
+  outline: none;
+  background: var(--surface-card);
+  box-shadow: 0 0 0 3px rgba(201, 160, 67, 0.14);
+}
+
+.commande-note__optional {
+  position: absolute;
+  right: 11px;
+  bottom: 8px;
+  color: rgba(110, 98, 89, 0.7);
+  font-size: 10px;
+  pointer-events: none;
+}
+
+/* ---------- Total ---------- */
+
+.commande-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(232, 216, 176, 0.7);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.commande-total__label {
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.commande-total__value {
+  color: var(--gold-deep);
+  font-family: var(--font-title);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.commande-total__value span {
+  margin-left: 3px;
+  color: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- Barre d'envoi fixe ---------- */
+
+.commande-tray {
+  position: fixed;
+  bottom: calc(64px + var(--safe-bottom) + 10px);
+  left: 50%;
+  z-index: 45;
+  width: 100%;
+  max-width: 480px;
+  padding: 0 var(--space-md);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.commande-tray__inner {
+  padding: 8px;
+  border: 1px solid rgba(232, 216, 176, 0.7);
+  border-radius: var(--radius-lg);
+  background: rgba(252, 249, 244, 0.95);
+  box-shadow: 0 8px 32px rgba(44, 37, 35, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+
+.commande-submit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 62px;
+  padding: 9px 14px;
+  border: 1px solid rgba(163, 127, 44, 0.75);
+  border-radius: var(--radius-md);
+  background: linear-gradient(110deg, #d8b84f 0%, #c9a043 55%, #a37f2c 100%);
+  color: #fff;
+  box-shadow: var(--shadow-gold);
+  transition:
+    transform 0.16s ease,
+    filter 0.16s ease;
+}
+
+.commande-submit:active {
+  transform: scale(0.985);
+  filter: brightness(1.04);
+}
+
+.commande-submit__main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.055em;
+  line-height: 1.25;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.commande-submit__main .material-symbols-outlined {
+  flex-shrink: 0;
+  font-size: 18px;
+}
+
+.commande-submit__hint {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* ---------- État vide ---------- */
+
+.commande-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 22px;
+  border: 1px solid rgba(232, 216, 176, 0.7);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.commande-empty__icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--champagne);
+  color: var(--gold-deep);
+  place-items: center;
+}
+
+.commande-empty__icon .material-symbols-outlined {
+  font-size: 27px;
+}
+
+.commande-empty__title {
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.commande-empty__text {
+  max-width: 300px;
+  margin: 7px 0 20px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ---------- Petits écrans ---------- */
+
+@media (max-width: 380px) {
+  .commande-item__media {
+    width: 70px;
+    height: 70px;
+  }
+
+  .commande-item__title {
+    font-size: 14px;
+  }
+
+  .commande-item__price {
+    font-size: 14px;
+  }
+
+  .commande-item__chip {
+    font-size: 9.5px;
+  }
+
+  .commande-qty__btn {
+    width: 25px;
+    height: 25px;
+  }
+
+  .commande-total__value {
+    font-size: 20px;
+  }
+
+  .commande-submit__main {
+    font-size: 11.5px;
+  }
+
+  .commande-submit__hint {
+    font-size: 9.5px;
+  }
+}
+
+/* ---------- Options et envoi ---------- */
+
+.commande-item__chip--option {
+  border-color: rgba(201, 162, 39, 0.45);
+  background: rgba(201, 162, 39, 0.1);
+  color: var(--gold-dark);
+}
+
+.commande-submit:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}

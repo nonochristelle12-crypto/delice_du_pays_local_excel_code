@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <circle cx="96" cy="96" r="96" fill="#2B1A12"/>
+  <circle cx="96" cy="96" r="75" fill="#C9A227"/>
+  <circle cx="96" cy="96" r="58" fill="none" stroke="#2B1A12" stroke-width="3.8"/>
+  <path d="M64 67c0-13 11-24 24-24h16c13 0 24 11 24 24v5.5H64V67z" fill="#F8F4EA" stroke="#2B1A12" stroke-width="4.5" stroke-linejoin="round"/>
+  <rect x="61.5" y="72.5" width="66" height="13" rx="5" fill="#2B1A12"/>
+  <text x="96" y="132" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="44" fill="#2B1A12">DP</text>
+</svg>

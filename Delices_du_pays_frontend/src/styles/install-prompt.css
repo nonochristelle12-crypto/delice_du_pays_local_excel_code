@@ -1,0 +1,281 @@
+/* =========================================================
+   Invitation à installer l'application (PWA)
+   ========================================================= */
+
+.install-prompt {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: install-fade 0.25s ease;
+}
+
+.install-prompt__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(31, 26, 24, 0.46);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.install-sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  max-height: 92dvh;
+  padding: 8px 20px calc(16px + var(--safe-bottom));
+  overflow-y: auto;
+  border: 1px solid rgba(232, 216, 176, 0.7);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface-card);
+  box-shadow: 0 -20px 60px rgba(31, 26, 24, 0.24);
+  animation: install-sheet-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.install-sheet__grabber {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 6px;
+  border-radius: var(--radius-pill);
+  background: #e7ded2;
+}
+
+.install-sheet__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--ink-muted);
+  place-items: center;
+  transition: background 0.15s ease;
+}
+
+.install-sheet__close:hover {
+  background: var(--surface-warm);
+}
+
+.install-sheet__close .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.install-sheet__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 8px 0;
+  text-align: center;
+}
+
+.install-sheet__icon {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 11px;
+  border: 1px solid rgba(201, 160, 67, 0.45);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(44, 37, 35, 0.14);
+}
+
+.install-sheet__title {
+  margin-top: 3px;
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.22;
+}
+
+.install-sheet__text {
+  max-width: 330px;
+  margin-top: 7px;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.install-sheet__benefits {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-warm);
+}
+
+.install-sheet__benefits li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.install-sheet__benefits .material-symbols-outlined {
+  display: grid;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--champagne);
+  color: var(--gold-deep);
+  font-size: 16px;
+  place-items: center;
+}
+
+.install-sheet__steps {
+  margin-top: 11px;
+  padding: 12px;
+  border: 1px dashed rgba(163, 127, 44, 0.45);
+  border-radius: 14px;
+  background: rgba(247, 238, 214, 0.42);
+}
+
+.install-sheet__steps-title {
+  color: var(--gold-dark);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.install-sheet__steps ol {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.install-sheet__steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.install-sheet__step-number {
+  display: grid;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d8b84f 0%, #a37f2c 100%);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  place-items: center;
+}
+
+.install-sheet__cta {
+  min-height: 52px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+.install-sheet__later {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 2px;
+  border-radius: var(--radius-md);
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.install-sheet__later:hover {
+  background: var(--surface-warm);
+  color: var(--ink);
+}
+
+/* ---------- Bouton permanent dans l'en-tête ---------- */
+
+.install-shortcut {
+  display: grid;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e0c25e 0%, #c9a043 55%, #a37f2c 100%);
+  color: var(--chocolat);
+  box-shadow: var(--shadow-gold);
+  place-items: center;
+  transition: transform 0.15s ease;
+}
+
+.install-shortcut:hover {
+  transform: translateY(-1px);
+}
+
+.install-shortcut:active {
+  transform: scale(0.94);
+}
+
+.install-shortcut .material-symbols-outlined {
+  font-size: 20px;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes install-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes install-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Petits écrans ---------- */
+
+@media (max-width: 380px) {
+  .install-sheet {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .install-sheet__title {
+    font-size: 21px;
+  }
+
+  .install-sheet__text {
+    font-size: 12px;
+  }
+
+  .install-sheet__benefits li,
+  .install-sheet__steps li {
+    font-size: 11px;
+  }
+
+  .install-shortcut {
+    width: 36px;
+    height: 36px;
+  }
+}

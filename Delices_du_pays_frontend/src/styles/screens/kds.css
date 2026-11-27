@@ -1,0 +1,766 @@
+/* =========================================================
+   Espace Cuisine — KDS (Kitchen Display System)
+   Trois colonnes de tickets : à lancer / en préparation / prêt au passe
+   ========================================================= */
+
+/* La coquille s'élargit pour la brigade (tablette paysage) */
+.app-shell.app-shell--kds {
+  max-width: 1280px;
+  background: var(--surface-warm);
+}
+
+.kds-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background:
+    radial-gradient(
+      circle at 50% -6%,
+      rgba(201, 160, 67, 0.1) 0%,
+      rgba(201, 160, 67, 0) 40%
+    ),
+    var(--surface-warm);
+  color: var(--ink);
+}
+
+/* ---------- En-tête ---------- */
+
+.kds-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--hairline);
+  background: rgba(252, 249, 244, 0.94);
+  box-shadow: 0 1px 10px rgba(78, 70, 55, 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.kds-marque {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kds-marque__logo {
+  display: grid;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--gold-deep);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  place-items: center;
+}
+
+.kds-marque__bloc {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kds-marque__titre {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.kds-marque__sous {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.kds-header__filtres {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.kds-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(235, 232, 226, 0.65);
+}
+
+.kds-filtres--etat {
+  background: rgba(247, 238, 214, 0.7);
+}
+
+.kds-filtres__legende {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px 0 5px;
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.kds-filtre {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 9px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.kds-filtre__nombre {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(44, 37, 35, 0.08);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.kds-filtre.is-actif .kds-filtre__nombre {
+  background: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+.kds-filtre:hover {
+  background: rgba(229, 226, 221, 0.9);
+  color: var(--ink);
+}
+
+.kds-filtre.is-actif {
+  background: var(--gold-deep);
+  color: #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.kds-outils {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.kds-horloge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  box-shadow: var(--shadow-soft);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.kds-horloge .material-symbols-outlined {
+  font-size: 18px;
+  color: var(--gold-dark);
+}
+
+.kds-icon-btn {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  color: var(--ink-soft);
+  box-shadow: var(--shadow-soft);
+  place-items: center;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.kds-icon-btn:hover {
+  background: var(--champagne);
+  color: var(--gold-deep);
+}
+
+.kds-icon-btn:active {
+  transform: scale(0.95);
+}
+
+.kds-icon-btn .material-symbols-outlined {
+  font-size: 22px;
+}
+
+.kds-avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--surface-card);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d8b84f 0%, #a37f2c 100%);
+  color: var(--chocolat);
+  font-family: var(--font-title);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px rgba(163, 127, 44, 0.4);
+  place-items: center;
+  transition: transform 0.15s ease;
+}
+
+.kds-avatar:active {
+  transform: scale(0.95);
+}
+
+/* ---------- Zone principale ---------- */
+
+.kds-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  padding: 18px 20px 28px;
+}
+
+.kds-bandeau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 12px 16px;
+  border: 1px solid rgba(232, 216, 176, 0.55);
+  border-radius: var(--radius-md);
+  background: rgba(235, 232, 226, 0.4);
+}
+
+.kds-bandeau__service {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.kds-bandeau__passe {
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.kds-bandeau__sous {
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+}
+
+.kds-bandeau__metriques {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.kds-chip {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--shadow-soft);
+}
+
+.kds-chip--or {
+  background: var(--champagne);
+  color: var(--gold-deep);
+  box-shadow: none;
+}
+
+.kds-bandeau__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.kds-bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-soft);
+  transition:
+    filter 0.15s ease,
+    transform 0.15s ease;
+}
+
+.kds-bouton:hover {
+  filter: brightness(0.97);
+}
+
+.kds-bouton:active {
+  transform: scale(0.97);
+}
+
+.kds-bouton .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.kds-bouton--clair {
+  background: var(--surface-card);
+  color: var(--ink);
+}
+
+.kds-bouton--or {
+  background: var(--gold-deep);
+  color: #fff;
+}
+
+/* ---------- Colonnes ---------- */
+
+.kds-colonnes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.kds-colonne {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kds-colonne__entete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+}
+
+.kds-colonne__point {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+}
+
+.kds-colonne--pending .kds-colonne__point {
+  background: var(--gold);
+}
+
+.kds-colonne--prep .kds-colonne__point {
+  background: var(--amber);
+}
+
+.kds-colonne--ready .kds-colonne__point {
+  background: var(--sage);
+}
+
+.kds-colonne__titre {
+  flex: 1;
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.kds-colonne__compteur {
+  min-width: 30px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: var(--shadow-soft);
+}
+
+.kds-colonne__liste {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.kds-colonne__vide {
+  padding: 18px 14px;
+  border: 1px dashed rgba(232, 216, 176, 0.9);
+  border-radius: var(--radius-md);
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+/* ---------- Ticket ---------- */
+
+.kds-ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+.kds-ticket:hover {
+  box-shadow: var(--shadow-float);
+}
+
+.kds-ticket__liseret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+}
+
+.kds-ticket--a_lancer .kds-ticket__liseret {
+  background: var(--gold);
+}
+
+.kds-ticket--en_preparation .kds-ticket__liseret {
+  background: var(--amber);
+}
+
+.kds-ticket--pret_passe .kds-ticket__liseret {
+  background: var(--sage);
+}
+
+.kds-ticket--urgent .kds-ticket__liseret {
+  background: var(--crimson);
+  animation: kds-pulse 1.6s ease-in-out infinite;
+}
+
+.kds-ticket__entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.kds-ticket__identite {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kds-ticket__table-ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kds-ticket__table {
+  font-family: var(--font-title);
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.kds-ticket__badge-urgent {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #ffdad6;
+  color: #93000a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.kds-ticket__salle {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.kds-ticket__temps {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.kds-ticket__minuteur {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--surface-warm);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.kds-ticket__minuteur .material-symbols-outlined {
+  font-size: 19px;
+}
+
+.kds-ticket__minuteur--prep {
+  color: var(--ink);
+}
+
+.kds-ticket__minuteur--prep .material-symbols-outlined {
+  color: var(--amber);
+}
+
+.kds-ticket__minuteur--crimson {
+  background: rgba(255, 218, 214, 0.6);
+  color: var(--crimson);
+}
+
+.kds-ticket__minuteur--crimson .material-symbols-outlined {
+  color: var(--crimson);
+}
+
+.kds-ticket__minuteur--ready {
+  color: var(--sage);
+}
+
+.kds-ticket__minuteur--ready .material-symbols-outlined {
+  color: var(--sage);
+}
+
+.kds-ticket__ref {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.kds-ticket__articles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kds-article {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: rgba(246, 243, 238, 0.7);
+}
+
+.kds-article__quantite {
+  display: grid;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: rgba(92, 67, 0, 0.1);
+  color: var(--gold-deep);
+  font-size: 20px;
+  font-weight: 700;
+  place-items: center;
+}
+
+.kds-ticket--en_preparation .kds-article__quantite {
+  background: rgba(217, 119, 6, 0.15);
+  color: var(--amber);
+}
+
+.kds-ticket--pret_passe .kds-article__quantite {
+  background: rgba(45, 106, 79, 0.15);
+  color: var(--sage);
+}
+
+.kds-article__corps {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kds-article__nom {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.kds-article__detail {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.kds-article__alerte {
+  width: fit-content;
+  margin-top: 5px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--surface-card);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: var(--shadow-soft);
+}
+
+.kds-article__alerte--crimson {
+  color: var(--crimson);
+}
+
+.kds-article__alerte--gold {
+  color: var(--gold-deep);
+}
+
+/* ---------- Bouton d'avancement ---------- */
+
+.kds-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition:
+    filter 0.15s ease,
+    transform 0.15s ease;
+}
+
+.kds-action:hover {
+  filter: brightness(1.05);
+}
+
+.kds-action:active {
+  transform: scale(0.99);
+}
+
+.kds-action .material-symbols-outlined {
+  font-size: 22px;
+}
+
+.kds-action--or {
+  background: var(--gold-deep);
+  color: #fff;
+}
+
+.kds-action--sage {
+  background: var(--sage);
+  color: #fff;
+}
+
+.kds-action--sombre {
+  background: var(--ink);
+  color: var(--surface-card);
+}
+
+/* ---------- Pied de page ---------- */
+
+.kds-legende {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px calc(12px + var(--safe-bottom));
+  border-top: 1px solid var(--hairline);
+  background: rgba(246, 243, 238, 0.7);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.kds-legende__statuts {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.kds-legende__statut {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kds-legende__pastille {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.kds-legende__pastille--ready {
+  background: var(--sage);
+}
+
+.kds-legende__pastille--prep {
+  background: var(--amber);
+}
+
+.kds-legende__pastille--crimson {
+  background: var(--crimson);
+}
+
+@keyframes kds-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- Adaptations ---------- */
+
+@media (min-width: 900px) {
+  .kds-colonnes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 899px) {
+  .kds-bandeau__actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .kds-bouton {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 479px) {
+  .kds-marque__sous {
+    display: none;
+  }
+
+  .kds-horloge {
+    padding: 8px 9px;
+    font-size: 13px;
+  }
+
+  .kds-ticket__table {
+    font-size: 24px;
+  }
+}

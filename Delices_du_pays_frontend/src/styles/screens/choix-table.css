@@ -1,0 +1,281 @@
+/* =========================================================
+   Écran 1 — Choix de la table
+   ========================================================= */
+
+/* ---------- Bandeau de marque ---------- */
+
+.brand-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 4px 0 20px;
+  text-align: center;
+}
+
+.brand-hero__icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--champagne);
+  color: var(--gold-deep);
+  box-shadow: 0 4px 16px rgba(201, 160, 67, 0.18);
+  place-items: center;
+}
+
+.brand-hero__icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.brand-hero .eyebrow {
+  color: var(--gold-dark);
+  letter-spacing: 0.18em;
+}
+
+.brand-hero .page-title {
+  margin-top: 2px;
+}
+
+/* ---------- Carte QR ---------- */
+
+.qr-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-soft);
+}
+
+.qr-card__icon {
+  display: grid;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--champagne);
+  color: var(--gold-deep);
+  place-items: center;
+}
+
+.qr-card__icon .material-symbols-outlined {
+  font-size: 24px;
+}
+
+.qr-card__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qr-card__status .status-dot {
+  width: 7px;
+  height: 7px;
+  animation: none;
+}
+
+.qr-card__status .eyebrow {
+  font-size: 10px;
+}
+
+.qr-card__table {
+  margin-top: 1px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* ---------- Grille des tables ---------- */
+
+.tables-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: var(--space-md);
+}
+
+.table-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid rgba(232, 216, 176, 0.55);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.table-card:hover {
+  border-color: var(--hairline);
+}
+
+.table-card:active {
+  transform: scale(0.98);
+}
+
+.table-card--active {
+  border-color: rgba(163, 127, 44, 0.35);
+  background: var(--champagne);
+  box-shadow: var(--shadow-gold);
+}
+
+.table-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.table-card__number {
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.table-card--active .table-card__number {
+  color: var(--gold-deep);
+}
+
+.table-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  color: var(--gold-dark);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table-badge--active {
+  background: var(--gold-deep);
+  color: #fff;
+}
+
+.table-badge .material-symbols-outlined {
+  font-size: 12px;
+}
+
+.table-card__name {
+  margin-top: 2px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.table-card__capacity {
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.table-screen .btn--confirm {
+  min-height: 52px;
+  margin-top: 4px;
+}
+
+/* ---------- Accès du personnel ---------- */
+
+.staff-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid rgba(232, 216, 176, 0.7);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.15s ease;
+}
+
+.staff-entry:hover {
+  border-color: var(--hairline);
+  background: var(--surface-warm);
+}
+
+.staff-entry:active {
+  transform: scale(0.99);
+}
+
+.staff-entry__icon {
+  display: grid;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--champagne);
+  color: var(--gold-deep);
+  place-items: center;
+}
+
+.staff-entry__icon .material-symbols-outlined {
+  font-size: 21px;
+}
+
+.staff-entry__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.staff-entry__title {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.staff-entry__hint {
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.staff-entry__arrow {
+  flex-shrink: 0;
+  color: var(--gold-dark);
+  font-size: 16px;
+}
+
+.staff-entry--active {
+  border-color: rgba(45, 106, 79, 0.28);
+  background: rgba(45, 106, 79, 0.05);
+}
+
+.staff-entry--active .staff-entry__icon {
+  background: rgba(45, 106, 79, 0.12);
+  color: var(--sage);
+}

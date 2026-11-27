@@ -1,0 +1,285 @@
+/* =========================================================
+   Design system — Warm Ivory Gastronomy
+   Tokens issus de stitch_client_screen_generator/DESIGN.md
+   ========================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* Or & accents */
+  --gold: #c9a043;
+  --gold-light: #e5c77a;
+  --gold-dark: #a37f2c;
+  --gold-deep: #795900;
+  --champagne: #f7eed6;
+  --champagne-deep: #f0e2bd;
+  --hairline: #e8d8b0;
+
+  /* Surfaces */
+  --chocolat: #2b1a12;
+  --bg: #faf7f2;
+  --surface: #fcf9f4;
+  --surface-warm: #f5f0e6;
+  --surface-card: #ffffff;
+  --surface-muted: #f0ede9;
+
+  /* Texte */
+  --ink: #1f1a18;
+  --ink-soft: #4e4637;
+  --ink-muted: #6e6259;
+
+  /* Statuts */
+  --sage: #2d6a4f;
+  --amber: #d97706;
+  --crimson: #9b2226;
+
+  /* Typographie */
+  --font-title: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Rayons */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Rythme spatial */
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* Élévations */
+  --shadow-card: 0 4px 20px -2px rgba(44, 37, 35, 0.05);
+  --shadow-soft: 0 2px 12px rgba(44, 37, 35, 0.04);
+  --shadow-float: 0 8px 32px -4px rgba(44, 37, 35, 0.08),
+    0 2px 6px rgba(44, 37, 35, 0.04);
+  --shadow-gold: 0 4px 16px rgba(201, 160, 67, 0.25);
+  --shadow-toast: 0 16px 40px rgba(31, 26, 24, 0.28);
+
+  /* Zones sûres iOS / Android */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at 50% 0%, #f4ede1 0%, #e9e0d2 100%);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-dark);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--champagne);
+  color: var(--ink);
+}
+
+/* Icônes Material Symbols */
+.material-symbols-outlined {
+  display: inline-block;
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+  user-select: none;
+}
+
+.icon-filled {
+  font-variation-settings:
+    'FILL' 1,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+/* Micro-typographie partagée */
+.eyebrow {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.eyebrow--gold {
+  color: var(--gold-dark);
+}
+
+.page-title {
+  font-family: var(--font-title);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sage);
+  animation: status-pulse 2.4s ease-out infinite;
+}
+
+/* Boutons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.btn:active {
+  transform: scale(0.985);
+}
+
+.btn--primary {
+  border: 1px solid var(--gold-dark);
+  background: linear-gradient(100deg, #d8b84f 0%, #c9a043 55%, #a37f2c 100%);
+  color: var(--ink);
+  box-shadow: var(--shadow-gold);
+}
+
+.btn--primary:hover {
+  background: linear-gradient(100deg, #e0c25e 0%, #d0a84b 55%, #ad8730 100%);
+}
+
+.btn--secondary {
+  border: 1px solid var(--hairline);
+  background: var(--surface-card);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+}
+
+.btn--secondary:hover {
+  background: var(--surface-warm);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn .material-symbols-outlined {
+  font-size: 20px;
+}
+
+@keyframes status-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(45, 106, 79, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 5px rgba(45, 106, 79, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(45, 106, 79, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

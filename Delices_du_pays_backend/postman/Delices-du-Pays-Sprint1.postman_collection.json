@@ -1,0 +1,481 @@
+{
+  "info": {
+    "name": "Les Délices du Pays — Sprint 1",
+    "description": "Démonstration Sprint 1 de l'API Les Délices du Pays.\n\nFlux conseillé :\n1. Authentification (admin, serveur, cuisinier)\n2. Menu public\n3. Session client + commande\n4. Serveur : réception et envoi en cuisine\n5. Cuisinier : KDS (préparation puis terminée)\n6. Admin : personnel, tables, statistiques, propositions\n\nPrérequis : `docker compose up -d --build` avec `APP_FIXTURES_ENABLED=true`.\nBase URL par défaut : http://localhost:8080 (ou http://localhost via Nginx).\n\nTemps réel KDS : endpoint STOMP/SockJS `ws://localhost:8080/kds`, s'abonner à `/topic/kds/orders/cook` ou `/topic/kds/orders/server`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "adminToken", "value": "" },
+    { "key": "serverToken", "value": "" },
+    { "key": "cookToken", "value": "" },
+    { "key": "sessionToken", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "callId", "value": "" },
+    { "key": "proposalId", "value": "" },
+    { "key": "staffId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0 — Authentification",
+      "item": [
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('adminToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@lesdelicesdupays.cm\",\n  \"password\": \"Delices2026!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login serveur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('serverToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"serveur1@lesdelicesdupays.cm\",\n  \"password\": \"Delices2026!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login cuisinier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('cookToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cuisinier1@lesdelicesdupays.cm\",\n  \"password\": \"Delices2026!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Profil connecté (me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{serverToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1 — Menu public",
+      "item": [
+        {
+          "name": "Menu complet",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/menu", "host": ["{{baseUrl}}"], "path": ["api", "menu"] }
+          }
+        },
+        {
+          "name": "Catégories publiées",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/menu/categories", "host": ["{{baseUrl}}"], "path": ["api", "menu", "categories"] }
+          }
+        },
+        {
+          "name": "Plats (filtre catégorie Plats)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/menu/dishes?categoryId=00000000-0000-0000-0001-000000000002",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "menu", "dishes"],
+              "query": [{ "key": "categoryId", "value": "00000000-0000-0000-0001-000000000002" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 — Session et commande client",
+      "item": [
+        {
+          "name": "Ouvrir une session (table 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('sessionToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"tableNumber\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/api/client/session/open", "host": ["{{baseUrl}}"], "path": ["api", "client", "session", "open"] }
+          }
+        },
+        {
+          "name": "Authentifier un jeton de session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/client/session/authenticate?token={{sessionToken}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "client", "session", "authenticate"],
+              "query": [{ "key": "token", "value": "{{sessionToken}}" }]
+            }
+          }
+        },
+        {
+          "name": "Passer commande",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('orderId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{sessionToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Commande de démonstration\",\n  \"items\": [\n    {\n      \"dishId\": \"00000000-0000-0000-0002-000000000005\",\n      \"optionIds\": [\n        \"00000000-0000-0000-0003-000000000005\",\n        \"00000000-0000-0000-0003-000000000006\"\n      ],\n      \"quantity\": 1,\n      \"notes\": \"Bien cuit\"\n    },\n    {\n      \"dishId\": \"00000000-0000-0000-0002-000000000011\",\n      \"optionIds\": [\"00000000-0000-0000-0003-000000000012\"],\n      \"quantity\": 2,\n      \"notes\": null\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/client/orders", "host": ["{{baseUrl}}"], "path": ["api", "client", "orders"] }
+          }
+        },
+        {
+          "name": "Mes commandes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{sessionToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/client/orders", "host": ["{{baseUrl}}"], "path": ["api", "client", "orders"] }
+          }
+        },
+        {
+          "name": "Détail de la commande",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{sessionToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/client/orders/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["api", "client", "orders", "{{orderId}}"] }
+          }
+        },
+        {
+          "name": "Appeler le serveur (bip)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('callId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{sessionToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/client/calls", "host": ["{{baseUrl}}"], "path": ["api", "client", "calls"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 — Serveur",
+      "item": [
+        {
+          "name": "Commandes en attente",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{serverToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/staff/orders?status=PENDING",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "staff", "orders"],
+              "query": [{ "key": "status", "value": "PENDING" }]
+            }
+          }
+        },
+        {
+          "name": "Détail de la commande",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{serverToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/staff/orders/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["api", "staff", "orders", "{{orderId}}"] }
+          }
+        },
+        {
+          "name": "Envoyer en cuisine",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{serverToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"SENT_TO_KITCHEN\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/staff/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "staff", "orders", "{{orderId}}", "status"] }
+          }
+        },
+        {
+          "name": "Appels serveur en attente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const calls = pm.response.json();",
+                  "if (calls.length > 0) pm.collectionVariables.set('callId', calls[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{serverToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/staff/calls",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "staff", "calls"]
+            }
+          }
+        },
+        {
+          "name": "Acquitter l'appel",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{serverToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/staff/calls/{{callId}}/acknowledge", "host": ["{{baseUrl}}"], "path": ["api", "staff", "calls", "{{callId}}", "acknowledge"] }
+          }
+        },
+        {
+          "name": "Sessions ouvertes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{serverToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/staff/sessions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "staff", "sessions"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 — Cuisinier (KDS)",
+      "item": [
+        {
+          "name": "File cuisine",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{cookToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/staff/kds/orders?status=SENT_TO_KITCHEN",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "staff", "kds", "orders"],
+              "query": [{ "key": "status", "value": "SENT_TO_KITCHEN" }]
+            }
+          }
+        },
+        {
+          "name": "Commencer la préparation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{cookToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"PREPARING\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/staff/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "staff", "orders", "{{orderId}}", "status"] }
+          }
+        },
+        {
+          "name": "Terminer la commande",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{cookToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"COMPLETED\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/staff/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "staff", "orders", "{{orderId}}", "status"] }
+          }
+        },
+        {
+          "name": "Proposer un nouveau plat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('proposalId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{cookToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"CREATE\",\n  \"entityType\": \"DISH\",\n  \"payload\": {\n    \"name\": \"Plat du jour (proposition)\",\n    \"description\": \"Proposition de démonstration\",\n    \"price\": 3500,\n    \"categoryId\": \"00000000-0000-0000-0001-000000000002\",\n    \"available\": true,\n    \"published\": true\n  }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/staff/menu-proposals", "host": ["{{baseUrl}}"], "path": ["api", "staff", "menu-proposals"] }
+          }
+        },
+        {
+          "name": "Mes propositions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{cookToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/staff/menu-proposals", "host": ["{{baseUrl}}"], "path": ["api", "staff", "menu-proposals"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 — Admin",
+      "item": [
+        {
+          "name": "Personnel",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/staff", "host": ["{{baseUrl}}"], "path": ["api", "admin", "staff"] }
+          }
+        },
+        {
+          "name": "Créer un compte serveur",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nouveau Serveur\",\n  \"email\": \"nouveau.serveur@lesdelicesdupays.cm\",\n  \"role\": \"SERVER\",\n  \"temporaryPassword\": \"Provisoire2026!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admin/staff", "host": ["{{baseUrl}}"], "path": ["api", "admin", "staff"] }
+          }
+        },
+        {
+          "name": "Tables",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/tables", "host": ["{{baseUrl}}"], "path": ["api", "admin", "tables"] }
+          }
+        },
+        {
+          "name": "Statistiques (novembre 2026)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/statistics?from=2026-11-01T00:00:00Z&to=2026-12-01T00:00:00Z",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "statistics"],
+              "query": [
+                { "key": "from", "value": "2026-11-01T00:00:00Z" },
+                { "key": "to", "value": "2026-12-01T00:00:00Z" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Propositions en attente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "if (list.length > 0) pm.collectionVariables.set('proposalId', list[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/menu-proposals", "host": ["{{baseUrl}}"], "path": ["api", "admin", "menu-proposals"] }
+          }
+        },
+        {
+          "name": "Approuver la proposition",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"approved\": true,\n  \"reason\": null\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/menu-proposals/{{proposalId}}/review",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "menu-proposals", "{{proposalId}}", "review"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
