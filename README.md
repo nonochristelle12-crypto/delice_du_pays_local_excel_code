@@ -1,5 +1,7 @@
 # Délices du Pays — application complète
 
+[![CI](https://github.com/nonochristelle12-crypto/delice_du_pays_local_excel_code/actions/workflows/ci.yml/badge.svg)](https://github.com/nonochristelle12-crypto/delice_du_pays_local_excel_code/actions/workflows/ci.yml)
+
 Application de restaurant : le client scanne le QR de sa table, commande depuis
 son téléphone et suit sa commande ; le personnel retrouve les commandes et les
 appels serveur en salle.

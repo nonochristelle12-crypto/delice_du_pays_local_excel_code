@@ -96,37 +96,17 @@ curl -o NUL -w "%{http_code}" http://localhost:8081/t/3
 
 Attendu : services `healthy`, `{"status":"UP"}`, `200`, `200`.
 
-## 5. Intégration continue (suggérée)
+## 5. Intégration continue (GitHub Actions)
 
-Un workflow GitHub Actions minimal peut lancer :
+Le workflow est versionné : `.github/workflows/ci.yml`. Il se déclenche à
+chaque `push` sur `main` et sur chaque pull request.
 
-```yaml
-jobs:
-  backend:
-    runs-on: ubuntu-latest
-    services:
-      mongo:
-        image: mongo:7.0
-        env:
-          MONGO_INITDB_ROOT_USERNAME: admin
-          MONGO_INITDB_ROOT_PASSWORD: lesdelices2026
-        ports: ["27017:27017"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: "21" }
-      - run: cd Delices_du_pays_backend && ./mvnw -B test
-        env:
-          TEST_MONGODB_URI: mongodb://admin:lesdelices2026@localhost:27017/delices_du_pays_test?authSource=admin
+- **Backend** : MongoDB 7 en service, Java 21, `mvn -B test` avec
+  `TEST_MONGODB_URI` → 279 tests attendus.
+- **Frontend** : Node 22, `npm ci`, `npm run build`, `npm run lint`.
 
-  frontend:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: "22" }
-      - run: cd Delices_du_pays_frontend && npm ci && npm run build && npm run lint
-```
+Le badge de statut est affiché en haut du `README.md`. En cas d'échec, ouvrir
+l'onglet **Actions** du dépôt : le log indique le test ou l'étape fautive.
 
 ## 6. Scripts de recette existants
 
