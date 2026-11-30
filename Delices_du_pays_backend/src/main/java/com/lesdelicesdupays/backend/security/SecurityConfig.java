@@ -48,7 +48,8 @@ public class SecurityConfig {
                                 // vérifié dans les contrôleurs (Authorization: Bearer <jeton>), pas par Spring Security.
                                 .requestMatchers("/api/client/**").permitAll()
                                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                                .requestMatchers("/api/staff/**").hasAnyRole("SERVER", "COOK")
+                                // DDP-65 : la brigade (SERVER, COOK) et le gérant (ADMIN) accèdent au menu côté staff
+                                .requestMatchers("/api/staff/**").hasAnyRole("SERVER", "COOK", "ADMIN")
                                 .anyRequest().authenticated();
                     } else { // mode développement : tout est ouvert
                         auth.anyRequest().permitAll();

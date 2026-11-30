@@ -1,0 +1,1058 @@
+/* =========================================================
+   Espace Direction — Historique des Commandes Livrées
+   Flux de tickets servis, filtres d'archives et fiche détaillée.
+   Chrome commun (coquille + en-tête) : styles/components/en-tete-direction.css
+   ========================================================= */
+
+.histo-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 20px 32px;
+}
+
+/* ---------- En-tête de page ---------- */
+
+.histo-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.histo-entete__bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-width: 720px;
+}
+
+.histo-entete__titre {
+  font-family: var(--font-title);
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.histo-entete__texte {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.histo-entete__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* ---------- Boutons ---------- */
+
+.histo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.histo-btn:active {
+  transform: scale(0.97);
+}
+
+.histo-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.histo-btn--rappel {
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+  box-shadow: var(--shadow-soft);
+}
+
+.histo-btn--rappel .material-symbols-outlined {
+  color: var(--gold-dark);
+}
+
+.histo-btn--rappel:hover {
+  background: var(--champagne);
+  color: var(--gold-deep);
+}
+
+.histo-btn--export {
+  background: var(--gold-deep);
+  color: #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.histo-btn--export:hover {
+  background: var(--gold-dark);
+  box-shadow: var(--shadow-gold);
+}
+
+.histo-btn--bon {
+  background: var(--surface-card);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+}
+
+.histo-btn--bon:hover {
+  background: var(--champagne);
+  color: var(--gold-deep);
+}
+
+.histo-btn--inspecter {
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+}
+
+.histo-btn--inspecter:hover,
+.histo-btn--inspecter.is-actif {
+  background: var(--gold-deep);
+  color: #fff;
+}
+
+.histo-btn--recu {
+  background: var(--surface-muted);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+}
+
+.histo-btn--recu:hover {
+  background: var(--champagne);
+  color: var(--gold-deep);
+}
+
+.histo-btn--annuler {
+  background: transparent;
+  color: var(--crimson);
+}
+
+.histo-btn--annuler:hover {
+  background: rgba(155, 34, 38, 0.08);
+}
+
+/* ---------- KPI ---------- */
+
+.histo-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.histo-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.histo-kpi__tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.histo-kpi__libelle {
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.histo-kpi__icone--sage {
+  color: var(--sage);
+}
+
+.histo-kpi__icone--gold {
+  color: var(--gold-dark);
+}
+
+.histo-kpi__valeur-ligne {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.histo-kpi__valeur {
+  font-family: var(--font-title);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.histo-kpi__unite {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.histo-kpi__unite--gold {
+  color: var(--gold-dark);
+}
+
+.histo-kpi__unite--sage {
+  color: var(--sage);
+}
+
+.histo-kpi__pied {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.histo-kpi__pied--sage {
+  color: var(--sage);
+}
+
+.histo-kpi__pied--muted {
+  color: var(--ink-muted);
+}
+
+/* ---------- Filtres ---------- */
+
+.histo-filtres {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.histo-filtres__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.histo-recherche {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+
+.histo-recherche__icone {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: var(--ink-muted);
+  font-size: 20px;
+  transform: translateY(-50%);
+}
+
+.histo-recherche__champ {
+  width: 100%;
+  padding: 11px 14px 11px 40px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.histo-recherche__champ:focus {
+  border-color: var(--gold-light);
+  outline: none;
+}
+
+.histo-periodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+}
+
+.histo-periode {
+  padding: 8px 14px;
+  border-radius: 9px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.histo-periode:hover {
+  color: var(--gold-deep);
+}
+
+.histo-periode.is-actif {
+  background: var(--surface-card);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+}
+
+.histo-filtres__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.histo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.histo-chips__legende {
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.histo-chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-warm);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.histo-chip:hover {
+  background: var(--champagne);
+  color: var(--gold-deep);
+}
+
+.histo-chip.is-actif {
+  background: var(--gold-deep);
+  color: #fff;
+}
+
+.histo-chip--serveur.is-actif {
+  background: var(--champagne);
+  color: var(--gold-deep);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.histo-tri {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.histo-tri__bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.histo-tri__bouton .material-symbols-outlined {
+  font-size: 16px;
+  color: var(--gold-dark);
+}
+
+.histo-tri__bouton:hover {
+  color: var(--gold-deep);
+}
+
+/* ---------- Espace de travail ---------- */
+
+.histo-espace {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.histo-flux {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.histo-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- Carte ticket ---------- */
+
+.histo-ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-soft);
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.histo-ticket:hover {
+  box-shadow: var(--shadow-card);
+}
+
+.histo-ticket.is-actif {
+  border-color: var(--gold-light);
+  background: linear-gradient(
+    90deg,
+    rgba(247, 238, 214, 0.4) 0%,
+    var(--surface-card) 45%
+  );
+  box-shadow: var(--shadow-card);
+}
+
+.histo-ticket.is-actif::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--gold-deep);
+}
+
+.histo-ticket__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--surface-muted);
+}
+
+.histo-ticket__ident {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.histo-ticket__numero {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.histo-ticket__table {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.histo-ticket__serveur {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.histo-ticket__serveur .material-symbols-outlined {
+  font-size: 16px;
+  color: var(--gold-dark);
+}
+
+.histo-ticket__montants {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.histo-ticket__statut {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(45, 106, 79, 0.12);
+  color: var(--sage);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.histo-ticket__point {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+
+.histo-ticket__total {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.histo-ticket__articles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.histo-article {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.histo-article__quantite {
+  display: grid;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  background: var(--champagne);
+  color: var(--gold-deep);
+  font-size: 12px;
+  font-weight: 700;
+  place-items: center;
+}
+
+.histo-article__infos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.histo-article__nom {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.histo-article__accomp {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.histo-article__note {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface-warm);
+  color: var(--gold-deep);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.histo-article__prix {
+  flex-shrink: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.histo-ticket__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+}
+
+.histo-tracker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.histo-tracker .material-symbols-outlined {
+  font-size: 16px;
+  color: var(--gold-dark);
+}
+
+.histo-tracker strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.histo-tracker__duree {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--surface-card);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.histo-ticket__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.histo-ticket__actions .histo-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+/* ---------- Pagination ---------- */
+
+.histo-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-soft);
+}
+
+.histo-pagination__texte {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.histo-pagination__pages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.histo-pagination__nav,
+.histo-pagination__page {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-warm);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  place-items: center;
+}
+
+.histo-pagination__nav:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.histo-pagination__page.is-actif {
+  background: var(--gold-deep);
+  color: #fff;
+  font-weight: 700;
+}
+
+.histo-pagination__page:not(.is-actif):hover,
+.histo-pagination__nav:not(:disabled):hover {
+  background: var(--surface-muted);
+}
+
+.histo-pagination__nav .material-symbols-outlined {
+  font-size: 18px;
+}
+
+/* ---------- Fiche d'archivage ---------- */
+
+.histo-fiche {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.histo-fiche--vide {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 200px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.histo-fiche--vide .material-symbols-outlined {
+  font-size: 32px;
+  color: var(--hairline);
+}
+
+.histo-fiche__entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--surface-muted);
+}
+
+.histo-fiche__titre {
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.histo-fiche__sceau {
+  display: grid;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(45, 106, 79, 0.14);
+  color: var(--sage);
+  place-items: center;
+}
+
+.histo-fiche__meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.histo-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+}
+
+.histo-meta__label {
+  color: var(--ink-muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.histo-meta__valeur {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.histo-fiche__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-muted);
+}
+
+.histo-fiche__section-titre {
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.histo-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.histo-timeline::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 12px;
+  width: 2px;
+  background: var(--surface-muted);
+}
+
+.histo-etape {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.histo-etape__puce {
+  display: grid;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--champagne);
+  color: var(--gold-deep);
+  font-size: 11px;
+  font-weight: 700;
+  place-items: center;
+}
+
+.histo-etape.is-final .histo-etape__puce {
+  background: var(--sage);
+  color: #fff;
+}
+
+.histo-etape__libelle {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.histo-etape.is-final .histo-etape__libelle,
+.histo-etape.is-final .histo-etape__heure {
+  color: var(--sage);
+  font-weight: 700;
+}
+
+.histo-etape__heure {
+  flex-shrink: 0;
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.histo-brigade {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+}
+
+.histo-poste {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.histo-poste__ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.histo-poste__libelle {
+  color: var(--ink);
+}
+
+.histo-poste__valeur {
+  font-weight: 700;
+}
+
+.histo-poste__valeur--gold {
+  color: var(--ink);
+}
+
+.histo-poste__valeur--sage {
+  color: var(--sage);
+}
+
+.histo-poste__barre {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+}
+
+.histo-poste__remplissage {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+
+.histo-poste__remplissage--gold {
+  background: var(--gold-deep);
+}
+
+.histo-poste__remplissage--sage {
+  background: var(--sage);
+}
+
+.histo-fiche__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.histo-fiche__actions .histo-btn {
+  width: 100%;
+}
+
+/* ---------- Carte Chef ---------- */
+
+.histo-chef {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-soft);
+}
+
+.histo-chef__vignette {
+  display: grid;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #d8b84f 0%, #a37f2c 100%);
+  color: #fff;
+  place-items: center;
+}
+
+.histo-chef__vignette .material-symbols-outlined {
+  font-size: 26px;
+}
+
+.histo-chef__infos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.histo-chef__nom {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.histo-chef__note {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+/* ---------- État vide ---------- */
+
+.histo-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  border: 1px dashed var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  text-align: center;
+}
+
+.histo-vide .material-symbols-outlined {
+  font-size: 36px;
+  color: var(--hairline);
+}
+
+.histo-vide__titre {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.histo-vide__texte {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+/* ---------- Adaptations ---------- */
+
+@media (min-width: 1100px) {
+  .histo-espace {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .histo-aside {
+    position: sticky;
+    top: 140px;
+  }
+}
+
+@media (max-width: 639px) {
+  .histo-entete__titre {
+    font-size: 26px;
+  }
+
+  .histo-entete__actions .histo-btn {
+    flex: 1;
+  }
+
+  .histo-ticket__pied {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .histo-tri {
+    margin-left: 0;
+  }
+}

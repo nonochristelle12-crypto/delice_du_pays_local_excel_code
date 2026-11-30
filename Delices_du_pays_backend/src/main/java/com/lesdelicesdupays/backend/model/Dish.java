@@ -24,6 +24,8 @@ public class Dish extends SyncDocument { // Reprend id, updatedAt et synced de S
 
     private List<String> allergens = new ArrayList<>(); // Liste des allergènes (ex : "arachides", "gluten") ; vide par défaut, jamais null
 
+    private List<UUID> accompanimentIds = new ArrayList<>(); // Accompagnements partagés associés à ce plat (DDP-67) ; vide par défaut, jamais null
+
     private boolean available = true; // Disponibilité en service : le cuisinier peut la passer à false en cas de rupture
 
     @Indexed // Index sur published : accélère le filtre "seulement les plats publiés"
@@ -90,6 +92,14 @@ public class Dish extends SyncDocument { // Reprend id, updatedAt et synced de S
 
     public void setAllergens(List<String> allergens) { // Setter de la liste d'allergènes
         this.allergens = allergens; // Affecte la liste
+    }
+
+    public List<UUID> getAccompanimentIds() { // Getter des accompagnements associés
+        return accompanimentIds; // Renvoie la liste
+    }
+
+    public void setAccompanimentIds(List<UUID> accompanimentIds) { // Setter des accompagnements associés
+        this.accompanimentIds = accompanimentIds; // Affecte la liste
     }
 
     public boolean isAvailable() { // Getter du booléen available

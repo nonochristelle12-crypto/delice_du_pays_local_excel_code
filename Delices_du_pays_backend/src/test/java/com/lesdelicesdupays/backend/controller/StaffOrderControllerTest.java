@@ -155,7 +155,7 @@ class StaffOrderControllerTest {
 
     private static OrderResponse order(UUID orderId, OrderStatus status) {
         return new OrderResponse(orderId, UUID.randomUUID(), 4, UUID.randomUUID(), status,
-                null, List.of(new OrderItemResponse(UUID.randomUUID(), UUID.randomUUID(), List.of(), 1,
+                null, List.of(new OrderItemResponse(UUID.randomUUID(), UUID.randomUUID(), List.of(), List.of(), 1,
                         new BigDecimal("5000"), null, false, null)),
                 null, null, new BigDecimal("5000"), Instant.now(), Instant.now());
     }

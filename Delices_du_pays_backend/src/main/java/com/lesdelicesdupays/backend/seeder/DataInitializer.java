@@ -20,10 +20,10 @@ import org.springframework.stereotype.Component;
 import com.lesdelicesdupays.backend.enums.OrderStatus;
 import com.lesdelicesdupays.backend.enums.Role;
 import com.lesdelicesdupays.backend.enums.SessionStatus;
+import com.lesdelicesdupays.backend.model.Accompaniment;
 import com.lesdelicesdupays.backend.model.Category;
 import com.lesdelicesdupays.backend.model.ClientSession;
 import com.lesdelicesdupays.backend.model.Dish;
-import com.lesdelicesdupays.backend.model.DishOption;
 import com.lesdelicesdupays.backend.model.MenuProposal;
 import com.lesdelicesdupays.backend.model.Notification;
 import com.lesdelicesdupays.backend.model.Order;
@@ -42,7 +42,7 @@ import com.lesdelicesdupays.backend.model.User;
  * Sans reset, les documents sont mis à jour par leur identifiant fixe (pas de doublon),
  * mais les données créées entre-temps (commandes Postman, sessions...) restent.
  * Les identifiants sont lisibles et stables : 00000000-0000-0000-KKKK-NNNNNNNNNNNN
- * (KKKK = type : 1 catégorie, 2 plat, 3 option, 4 table, 5 session, 6 commande, 7 ligne, 8 compte ;
+ * (KKKK = type : 1 catégorie, 2 plat, 3 accompagnement, 4 table, 5 session, 6 commande, 7 ligne, 8 compte ;
  *  NNNNNNNNNNNN = numéro). Ex : le plat n°5 (Poulet DG) = 00000000-0000-0000-0002-000000000005.
  */
 @Component
@@ -53,7 +53,7 @@ public class DataInitializer implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
 
     // Types d'identifiants (voir la description de la classe)
-    private static final int CAT = 1, DISH = 2, OPT = 3, TABLE = 4, SESSION = 5, ORDER = 6, ITEM = 7, USER = 8;
+    private static final int CAT = 1, DISH = 2, ACC = 3, TABLE = 4, SESSION = 5, ORDER = 6, ITEM = 7, USER = 8;
 
     private static final String STAFF_PASSWORD = "Delices2026!"; // mot de passe de tous les comptes de démo
 
@@ -130,25 +130,28 @@ public class DataInitializer implements CommandLineRunner {
 
         dish(19, saison, "Poulet au gingembre", "Plat de saison : poulet mijoté au gingembre", "4800"); // publié mais catégorie non publiée
 
-        // ===== 3. OPTIONS =====
-        option(1, soya, "Sans piment", "0");
-        DishOption soyaSansOignon = option(2, soya, "Sans oignons", "0");
-        DishOption ndoleManioc = option(3, ndole, "Avec bâton de manioc", "500");
-        option(4, ndole, "Sans piment", "0");
-        DishOption dgSansPiment = option(5, pouletDg, "Sans piment", "0");
-        DishOption dgPlantains = option(6, pouletDg, "Plantains supplémentaires", "500");
-        DishOption dgDouble = option(7, pouletDg, "Double portion de poulet", "1500");
-        dgDouble.setPublished(false);                              // option non publiée : invisible du client
-        mongo.save(dgDouble);
-        DishOption pbSansPiment = option(8, poissonBraise, "Sans piment", "0");
-        DishOption pbSaucePart = option(9, poissonBraise, "Sauce pimentée à part", "0");
-        DishOption pbManioc = option(10, poissonBraise, "Avec bâton de manioc", "500");
-        DishOption pbMoutarde = option(11, poissonBraise, "Sauce moutarde", "300");
-        pbMoutarde.setPublished(false);                            // option archivée
-        pbMoutarde.setDeleted(true);
-        mongo.save(pbMoutarde);
-        DishOption bissapSansSucre = option(12, bissap, "Sans sucre", "0");
-        option(13, bissap, "Bien glacé", "0");
+        // ===== 3. ACCOMPAGNEMENTS PARTAGÉS (prix unique, réutilisables par plusieurs plats — DDP-67) =====
+        Accompaniment sansPiment = accompaniment(1, "Sans piment", "0");
+        Accompaniment sansOignon = accompaniment(2, "Sans oignons", "0");
+        Accompaniment manioc = accompaniment(3, "Bâton de manioc", "500");
+        Accompaniment plantains = accompaniment(4, "Plantains supplémentaires", "500");
+        Accompaniment doublePoulet = accompaniment(5, "Double portion de poulet", "1500");
+        doublePoulet.setPublished(false);                          // non publié : invisible du client
+        mongo.save(doublePoulet);
+        Accompaniment saucePimenteePart = accompaniment(6, "Sauce pimentée à part", "0");
+        Accompaniment sauceMoutarde = accompaniment(7, "Sauce moutarde", "300");
+        sauceMoutarde.setPublished(false);                         // archivé
+        sauceMoutarde.setDeleted(true);
+        mongo.save(sauceMoutarde);
+        Accompaniment sansSucre = accompaniment(8, "Sans sucre", "0");
+        Accompaniment bienGlace = accompaniment(9, "Bien glacé", "0");
+
+        // Association : un même accompagnement partagé peut servir plusieurs plats (prix unique)
+        link(soya, sansPiment); link(soya, sansOignon);
+        link(ndole, manioc); link(ndole, sansPiment);
+        link(pouletDg, sansPiment); link(pouletDg, plantains); link(pouletDg, doublePoulet);
+        link(poissonBraise, sansPiment); link(poissonBraise, saucePimenteePart); link(poissonBraise, manioc);
+        link(bissap, sansSucre); link(bissap, bienGlace);
 
         // ===== 4. TABLES (1 à 9 actives, 10 inactive) =====
         List<RestaurantTable> tables = new ArrayList<>();
@@ -174,12 +177,12 @@ public class DataInitializer implements CommandLineRunner {
         // ===== 7. COMMANDES (les 6 statuts) =====
         // PENDING créée à l'instant : invisible du serveur pendant le délai d'arrivée (app.order.server-delay-seconds)
         saveOrder(s1, OrderStatus.PENDING, 0, null,
-                line(pouletDg, 1, null, dgSansPiment, dgPlantains),
-                line(bissap, 1, null, bissapSansSucre));
+                line(pouletDg, 1, null, sansPiment, plantains),
+                line(bissap, 1, null, sansSucre));
 
         // PENDING plus ancienne : visible du serveur
         saveOrder(s3, OrderStatus.PENDING, 5 * 60, "Pas trop salé, merci",
-                line(ndole, 2, null, ndoleManioc),
+                line(ndole, 2, null, manioc),
                 line(eau, 2, null));
 
         // REJECTED : le client la voit toujours « en attente »
@@ -190,15 +193,15 @@ public class DataInitializer implements CommandLineRunner {
 
         // SENT_TO_KITCHEN : file d'attente de la cuisine
         saveOrder(s2, OrderStatus.SENT_TO_KITCHEN, 8 * 60, null,
-                line(poissonBraise, 1, null, pbSansPiment, pbManioc),
+                line(poissonBraise, 1, null, sansPiment, manioc),
                 line(riz, 2, null));
         saveOrder(s4, OrderStatus.SENT_TO_KITCHEN, 6 * 60, "Allergie aux arachides : aucune sauce arachide",
-                line(pouletDg, 2, null, dgPlantains),
+                line(pouletDg, 2, null, plantains),
                 line(gingembre, 2, null));
 
         // PREPARING
         saveOrder(s1, OrderStatus.PREPARING, 20 * 60, null,
-                line(soya, 2, null, soyaSansOignon),
+                line(soya, 2, null, sansOignon),
                 line(pouletDg, 1, null));
 
         // PREPARING avec une ligne annulée (non comptée dans le total)
@@ -207,7 +210,7 @@ public class DataInitializer implements CommandLineRunner {
         eruAnnule.setCancellationReason("Eru indisponible (rupture)");
         saveOrder(s4, OrderStatus.PREPARING, 15 * 60, null,
                 eruAnnule,
-                line(poissonBraise, 1, null, pbSaucePart),
+                line(poissonBraise, 1, null, saucePimenteePart),
                 line(salade, 1, null));
 
         // COMPLETED sur une session déjà fermée
@@ -223,7 +226,7 @@ public class DataInitializer implements CommandLineRunner {
         mongo.save(annulee);
 
         log.info("=== Fixtures chargées{} ===", reset ? " (après remise à zéro)" : "");
-        log.info("Catégories : 6 | Plats : 19 | Options : 13 | Tables : 10 | Sessions : 6 | Commandes : 9 | Comptes : 5");
+        log.info("Catégories : 6 | Plats : 19 | Accompagnements : 9 | Tables : 10 | Sessions : 6 | Commandes : 9 | Comptes : 5");
         log.info("Jetons de session : demo-table-1-a, demo-table-1-b, demo-table-2, demo-table-3 (actives), demo-closed-table-4 (fermée)");
         log.info("Comptes du personnel : *@lesdelicesdupays.cm / {} (admin, serveur1-2, cuisinier1-2)", STAFF_PASSWORD);
         log.info("Les sessions de démo expirent après une heure d'inactivité : relancer avec app.fixtures.reset=true pour les restaurer.");
@@ -236,7 +239,7 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void clearAll() {
-        for (Class<?> type : List.of(Category.class, Dish.class, DishOption.class, RestaurantTable.class,
+        for (Class<?> type : List.of(Category.class, Dish.class, Accompaniment.class, RestaurantTable.class,
                 ClientSession.class, Order.class, User.class, ServerCall.class, Notification.class,
                 MenuProposal.class)) {
             mongo.remove(new Query(), type);
@@ -259,10 +262,20 @@ public class DataInitializer implements CommandLineRunner {
         return mongo.save(dish); // disponible et publié par défaut
     }
 
-    private DishOption option(int n, Dish dish, String name, String extraPrice) {
-        DishOption option = new DishOption(name, new BigDecimal(extraPrice), dish.getId());
-        option.setId(id(OPT, n));
-        return mongo.save(option);
+    // Accompagnement partagé : prix unique, réutilisable par plusieurs plats (DDP-67)
+    private Accompaniment accompaniment(int n, String name, String extraPrice) {
+        Accompaniment accompaniment = new Accompaniment(name, new BigDecimal(extraPrice));
+        accompaniment.setId(id(ACC, n));
+        return mongo.save(accompaniment);
+    }
+
+    // Lie un accompagnement partagé à un plat : l'id est ajouté à la liste du plat, puis le plat est sauvé
+    private void link(Dish dish, Accompaniment accompaniment) {
+        if (dish.getAccompanimentIds() == null) {
+            dish.setAccompanimentIds(new ArrayList<>());
+        }
+        dish.getAccompanimentIds().add(accompaniment.getId());
+        mongo.save(dish);
     }
 
     private RestaurantTable table(int number, boolean active) {
@@ -288,16 +301,16 @@ public class DataInitializer implements CommandLineRunner {
         return mongo.save(user);
     }
 
-    // Ligne de commande : prix unitaire = prix du plat + suppléments des options (comme OrderServiceImpl)
-    private OrderItem line(Dish dish, int quantity, String notes, DishOption... options) {
+    // Ligne de commande : prix unitaire = prix du plat + suppléments des accompagnements (comme OrderServiceImpl)
+    private OrderItem line(Dish dish, int quantity, String notes, Accompaniment... accompaniments) {
         BigDecimal unitPrice = dish.getPrice();
-        List<UUID> optionIds = new ArrayList<>();
-        for (DishOption option : options) {
-            unitPrice = unitPrice.add(option.getExtraPrice());
-            optionIds.add(option.getId());
+        List<UUID> accompanimentIds = new ArrayList<>();
+        for (Accompaniment accompaniment : accompaniments) {
+            unitPrice = unitPrice.add(accompaniment.getExtraPrice());
+            accompanimentIds.add(accompaniment.getId());
         }
         OrderItem item = new OrderItem(id(ITEM, ++itemSeq), dish.getId(), quantity, unitPrice, notes);
-        item.setOptionIds(optionIds);
+        item.setAccompanimentIds(accompanimentIds);
         return item;
     }
 

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -14,9 +15,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.lesdelicesdupays.backend.dto.request.AccompanimentRequest;
 import com.lesdelicesdupays.backend.dto.request.CategoryRequest;
 import com.lesdelicesdupays.backend.dto.request.DishOptionRequest;
 import com.lesdelicesdupays.backend.dto.request.DishRequest;
+import com.lesdelicesdupays.backend.dto.response.AccompanimentResponse;
 import com.lesdelicesdupays.backend.dto.response.CategoryResponse;
 import com.lesdelicesdupays.backend.dto.response.DishOptionResponse;
 import com.lesdelicesdupays.backend.dto.response.DishResponse;
@@ -28,12 +31,15 @@ import com.lesdelicesdupays.backend.exception.BusinessRuleException;
 import com.lesdelicesdupays.backend.exception.DuplicateResourceException;
 import com.lesdelicesdupays.backend.exception.ErrorCode;
 import com.lesdelicesdupays.backend.exception.ResourceNotFoundException;
+import com.lesdelicesdupays.backend.mapper.AccompanimentMapper;
 import com.lesdelicesdupays.backend.mapper.CategoryMapper;
 import com.lesdelicesdupays.backend.mapper.DishMapper;
 import com.lesdelicesdupays.backend.mapper.DishOptionMapper;
+import com.lesdelicesdupays.backend.model.Accompaniment;
 import com.lesdelicesdupays.backend.model.Category;
 import com.lesdelicesdupays.backend.model.Dish;
 import com.lesdelicesdupays.backend.model.DishOption;
+import com.lesdelicesdupays.backend.repository.AccompanimentRepository;
 import com.lesdelicesdupays.backend.repository.CategoryRepository;
 import com.lesdelicesdupays.backend.repository.DishOptionRepository;
 import com.lesdelicesdupays.backend.repository.DishRepository;
@@ -41,7 +47,7 @@ import com.lesdelicesdupays.backend.service.interfaces.MenuService;
 import com.lesdelicesdupays.backend.service.interfaces.NotificationService;
 
 /**
- * Consultation et gestion du menu (catégories, plats, options).
+ * Consultation et gestion du menu (catégories, plats, options historiques, accompagnements partagés).
  */
 @Service
 public class MenuServiceImpl implements MenuService {
@@ -51,14 +57,17 @@ public class MenuServiceImpl implements MenuService {
     private final CategoryRepository categoryRepository;
     private final DishRepository dishRepository;
     private final DishOptionRepository dishOptionRepository;
+    private final AccompanimentRepository accompanimentRepository;
     private final NotificationService notificationService;
 
     public MenuServiceImpl(CategoryRepository categoryRepository, DishRepository dishRepository,
                            DishOptionRepository dishOptionRepository,
+                           AccompanimentRepository accompanimentRepository,
                            NotificationService notificationService) {
         this.categoryRepository = categoryRepository;
         this.dishRepository = dishRepository;
         this.dishOptionRepository = dishOptionRepository;
+        this.accompanimentRepository = accompanimentRepository;
         this.notificationService = notificationService;
     }
 
@@ -74,12 +83,12 @@ public class MenuServiceImpl implements MenuService {
                 .filter(Dish::isAvailable) // un plat indisponible disparaît du menu client
                 .sorted(Comparator.comparing(Dish::getName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
-        List<UUID> dishIds = dishes.stream().map(Dish::getId).toList();
 
-        // Deux requêtes seulement pour tout le menu : toutes les options, puis regroupement en mémoire
-        Map<UUID, List<DishOption>> optionsByDish = dishOptionRepository.findByDishIdInAndPublishedTrue(dishIds).stream()
-                .filter(option -> !option.isDeleted())
-                .collect(Collectors.groupingBy(DishOption::getDishId));
+        // Tous les accompagnements publiés et disponibles, indexés par identifiant : le plat ne stocke que leurs ids
+        Map<UUID, Accompaniment> accompanimentsById = accompanimentRepository.findByDeletedFalse().stream()
+                .filter(Accompaniment::isPublished)
+                .filter(Accompaniment::isAvailable) // un accompagnement en rupture disparaît du menu client
+                .collect(Collectors.toMap(Accompaniment::getId, accompaniment -> accompaniment));
         Map<UUID, List<Dish>> dishesByCategory = dishes.stream()
                 .collect(Collectors.groupingBy(Dish::getCategoryId));
 
@@ -92,7 +101,11 @@ public class MenuServiceImpl implements MenuService {
             List<MenuResponse.MenuDish> menuDishes = categoryDishes.stream()
                     .map(dish -> new MenuResponse.MenuDish(
                             DishMapper.toResponse(dish),
-                            DishOptionMapper.toResponseList(optionsByDish.getOrDefault(dish.getId(), List.of()))))
+                            dish.getAccompanimentIds().stream()
+                                    .map(accompanimentsById::get)
+                                    .filter(Objects::nonNull) // ignore les accompagnements archivés/dépubliés/indisponibles
+                                    .map(AccompanimentMapper::toResponse)
+                                    .toList()))
                     .toList();
             menu.add(new MenuResponse.MenuCategory(CategoryMapper.toResponse(category), menuDishes));
         }
@@ -124,9 +137,9 @@ public class MenuServiceImpl implements MenuService {
         List<Dish> dishes = (since == null)
                 ? dishRepository.findAll(Sort.by("name"))
                 : dishRepository.findByUpdatedAtAfter(since);
-        List<DishOption> options = (since == null)
-                ? dishOptionRepository.findAll(Sort.by("name"))
-                : dishOptionRepository.findByUpdatedAtAfter(since);
+        List<Accompaniment> accompaniments = (since == null)
+                ? accompanimentRepository.findAll(Sort.by("name"))
+                : accompanimentRepository.findByUpdatedAtAfter(since);
 
         List<Category> visibleCategories = categories.stream()
                 .filter(category -> category.isPublished() && !category.isDeleted())
@@ -134,15 +147,15 @@ public class MenuServiceImpl implements MenuService {
         List<Dish> visibleDishes = dishes.stream()
                 .filter(dish -> dish.isPublished() && !dish.isDeleted())
                 .toList();
-        List<DishOption> visibleOptions = options.stream()
-                .filter(option -> option.isPublished() && !option.isDeleted())
+        List<Accompaniment> visibleAccompaniments = accompaniments.stream()
+                .filter(accompaniment -> accompaniment.isPublished() && !accompaniment.isDeleted())
                 .toList();
 
         return new MenuSyncResponse(
                 Instant.now(), // horodatage serveur : le client ne se fie pas à son horloge
                 CategoryMapper.toResponseList(visibleCategories),
                 DishMapper.toResponseList(visibleDishes),
-                DishOptionMapper.toResponseList(visibleOptions),
+                AccompanimentMapper.toResponseList(visibleAccompaniments),
                 categories.stream()
                         .filter(category -> !category.isPublished() || category.isDeleted())
                         .map(Category::getId)
@@ -151,9 +164,9 @@ public class MenuServiceImpl implements MenuService {
                         .filter(dish -> !dish.isPublished() || dish.isDeleted())
                         .map(Dish::getId)
                         .toList(),
-                options.stream()
-                        .filter(option -> !option.isPublished() || option.isDeleted())
-                        .map(DishOption::getId)
+                accompaniments.stream()
+                        .filter(accompaniment -> !accompaniment.isPublished() || accompaniment.isDeleted())
+                        .map(Accompaniment::getId)
                         .toList());
     }
 
@@ -231,6 +244,7 @@ public class MenuServiceImpl implements MenuService {
         ensureDishNameFree(name, request.categoryId(), null);
         Dish dish = new Dish(name, cleanText(request.description()), request.price(), request.categoryId());
         applyDishDetails(dish, request);
+        applyAccompaniments(dish, request.accompanimentIds());
         dish.setAvailable(request.available() == null || request.available());
         dish.setPublished(request.published() == null || request.published());
         Dish saved = dishRepository.save(dish);
@@ -251,6 +265,7 @@ public class MenuServiceImpl implements MenuService {
         dish.setPrice(request.price());
         dish.setCategoryId(request.categoryId());
         applyDishDetails(dish, request);
+        applyAccompaniments(dish, request.accompanimentIds());
         if (request.available() != null) {
             dish.setAvailable(request.available());
         }
@@ -326,6 +341,65 @@ public class MenuServiceImpl implements MenuService {
         notifyMenuUpdated("L'option « " + option.getName() + " » a été retirée.");
     }
 
+    // ---------- Accompagnements partagés (DDP-67) ----------
+
+    @Override
+    public List<AccompanimentResponse> listAccompaniments() {
+        return AccompanimentMapper.toResponseList(accompanimentRepository.findByDeletedFalse());
+    }
+
+    @Override
+    public AccompanimentResponse createAccompaniment(AccompanimentRequest request) {
+        String name = request.name().trim();
+        ensureAccompanimentNameFree(name, null);
+        Accompaniment accompaniment = new Accompaniment(name,
+                request.extraPrice() == null ? BigDecimal.ZERO : request.extraPrice()); // supplément gratuit par défaut
+        accompaniment.setAvailable(request.available() == null || request.available());
+        accompaniment.setPublished(request.published() == null || request.published());
+        Accompaniment saved = accompanimentRepository.save(accompaniment);
+        notifyMenuUpdated("L'accompagnement « " + saved.getName() + " » a été ajouté.");
+        return AccompanimentMapper.toResponse(saved);
+    }
+
+    @Override
+    public AccompanimentResponse updateAccompaniment(UUID accompanimentId, AccompanimentRequest request) {
+        Accompaniment accompaniment = requireActiveAccompaniment(accompanimentId);
+        String name = request.name().trim();
+        ensureAccompanimentNameFree(name, accompanimentId);
+        accompaniment.setName(name);
+        if (request.extraPrice() != null) {
+            accompaniment.setExtraPrice(request.extraPrice());
+        }
+        if (request.available() != null) {
+            accompaniment.setAvailable(request.available());
+        }
+        if (request.published() != null) {
+            accompaniment.setPublished(request.published());
+        }
+        Accompaniment saved = accompanimentRepository.save(accompaniment);
+        notifyMenuUpdated("L'accompagnement « " + saved.getName() + " » a été modifié.");
+        return AccompanimentMapper.toResponse(saved);
+    }
+
+    @Override
+    public void deleteAccompaniment(UUID accompanimentId) {
+        Accompaniment accompaniment = requireActiveAccompaniment(accompanimentId);
+        // Suppression logique : il disparaît du menu et laisse un tombstone pour la PWA hors-ligne
+        accompaniment.setDeleted(true);
+        accompaniment.setPublished(false);
+        accompanimentRepository.save(accompaniment);
+        notifyMenuUpdated("L'accompagnement « " + accompaniment.getName() + " » a été retiré.");
+    }
+
+    @Override
+    public DishResponse setDishAccompaniments(UUID dishId, List<UUID> accompanimentIds) {
+        Dish dish = requireActiveDish(dishId);
+        applyAccompaniments(dish, accompanimentIds == null ? List.of() : accompanimentIds);
+        Dish saved = dishRepository.save(dish);
+        notifyMenuUpdated("Les accompagnements du plat « " + saved.getName() + " » ont été mis à jour.");
+        return DishMapper.toResponse(saved);
+    }
+
     // ---------- Cuisinier : rupture en service ----------
 
     @Override
@@ -367,10 +441,27 @@ public class MenuServiceImpl implements MenuService {
                 .orElseThrow(() -> new ResourceNotFoundException("Option", optionId));
     }
 
+    // Un accompagnement archivé est introuvable
+    private Accompaniment requireActiveAccompaniment(UUID accompanimentId) {
+        return accompanimentRepository.findById(accompanimentId)
+                .filter(accompaniment -> !accompaniment.isDeleted())
+                .orElseThrow(() -> new ResourceNotFoundException("Accompagnement", accompanimentId));
+    }
+
     // Image et allergènes, communs à la création et à la modification
     private void applyDishDetails(Dish dish, DishRequest request) {
         dish.setImageUrl(cleanText(request.imageUrl()));
         dish.setAllergens(request.allergens() == null ? new ArrayList<>() : new ArrayList<>(request.allergens()));
+    }
+
+    // Accompagnements d'un plat : null = inchangé ; sinon la liste est remplacée (doublons ignorés, ids validés)
+    private void applyAccompaniments(Dish dish, List<UUID> accompanimentIds) {
+        if (accompanimentIds == null) {
+            return; // création sans accompagnements ou modification qui n'y touche pas
+        }
+        List<UUID> distinct = accompanimentIds.stream().distinct().toList();
+        distinct.forEach(this::requireActiveAccompaniment); // 404 si un accompagnement est inconnu ou archivé
+        dish.setAccompanimentIds(new ArrayList<>(distinct));
     }
 
     // Les contrôles de doublon ignorent les éléments archivés ; currentId = élément en cours de modification (ignoré)
@@ -396,6 +487,16 @@ public class MenuServiceImpl implements MenuService {
                 .anyMatch(option -> !option.getId().equals(currentId) && option.getName().equalsIgnoreCase(name));
         if (taken) {
             throw new DuplicateResourceException("Une option « " + name + " » existe déjà pour ce plat.");
+        }
+    }
+
+    // Le nom d'un accompagnement est unique parmi les accompagnements non archivés
+    private void ensureAccompanimentNameFree(String name, UUID currentId) {
+        boolean taken = accompanimentRepository.findByDeletedFalse().stream()
+                .anyMatch(accompaniment -> !accompaniment.getId().equals(currentId)
+                        && accompaniment.getName().equalsIgnoreCase(name));
+        if (taken) {
+            throw new DuplicateResourceException("Un accompagnement « " + name + " » existe déjà.");
         }
     }
 

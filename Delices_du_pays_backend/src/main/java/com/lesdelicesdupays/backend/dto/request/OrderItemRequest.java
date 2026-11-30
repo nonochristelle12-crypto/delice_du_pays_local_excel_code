@@ -16,7 +16,10 @@ public record OrderItemRequest(
         UUID dishId,                 // Plat commandé (doit exister, être publié et disponible : vérifié par le service)
 
         @Size(max = 20, message = "Trop d'options pour un plat.")
-        List<UUID> optionIds,        // Options choisies ; peut être absent ou vide (le service traite null comme vide)
+        List<UUID> optionIds,        // Anciennes options (DishOption) ; conservé pour compatibilité, peut être absent ou vide
+
+        @Size(max = 20, message = "Trop d'accompagnements pour un plat.")
+        List<UUID> accompanimentIds, // Accompagnements partagés choisis (DDP-67) ; peut être absent ou vide
 
         @Min(value = 1, message = "La quantité doit être au moins 1.")
         @Max(value = 50, message = "La quantité ne peut pas dépasser 50.")

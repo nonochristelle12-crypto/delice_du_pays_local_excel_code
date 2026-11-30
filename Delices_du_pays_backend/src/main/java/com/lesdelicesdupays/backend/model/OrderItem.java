@@ -16,7 +16,9 @@ public class OrderItem { // Pas de "extends SyncDocument" : la ligne n'a pas de 
 
     private UUID dishId; // Référence vers le plat commandé (Dish)
 
-    private List<UUID> optionIds = new ArrayList<>(); // Options choisies par le client (DishOption) ; vide par défaut, jamais null
+    private List<UUID> optionIds = new ArrayList<>(); // Anciennes options (DishOption) ; conservé pour rester lisible sur les commandes historiques
+
+    private List<UUID> accompanimentIds = new ArrayList<>(); // Accompagnements partagés choisis (DDP-67) ; vide par défaut, jamais null
 
     private int quantity; // Quantité commandée
 
@@ -61,6 +63,14 @@ public class OrderItem { // Pas de "extends SyncDocument" : la ligne n'a pas de 
 
     public void setOptionIds(List<UUID> optionIds) { // Setter des options choisies
         this.optionIds = optionIds; // Affecte la liste
+    }
+
+    public List<UUID> getAccompanimentIds() { // Getter des accompagnements choisis
+        return accompanimentIds; // Renvoie la liste
+    }
+
+    public void setAccompanimentIds(List<UUID> accompanimentIds) { // Setter des accompagnements choisis
+        this.accompanimentIds = accompanimentIds; // Affecte la liste
     }
 
     public int getQuantity() { // Getter de la quantité

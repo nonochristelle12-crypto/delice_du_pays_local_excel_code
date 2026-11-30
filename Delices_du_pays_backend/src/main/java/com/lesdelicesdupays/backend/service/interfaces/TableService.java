@@ -24,6 +24,12 @@ public interface TableService {
     RestaurantTableResponse getTable(UUID tableId);
 
     /**
+     * Renvoie une table à partir de son numéro (DDP-52) : résolution d'un tableId depuis le numéro
+     * lu dans l'URL du QR code. Erreur : RESOURCE_NOT_FOUND.
+     */
+    RestaurantTableResponse getTableByNumber(int number);
+
+    /**
      * Crée une table.
      * Erreur : DUPLICATE_RESOURCE si le numéro existe ; le message précise si la table existante est désactivée (à réactiver).
      */

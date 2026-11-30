@@ -55,6 +55,13 @@ public class TableServiceImpl implements TableService {
     }
 
     @Override
+    public RestaurantTableResponse getTableByNumber(int number) {
+        RestaurantTable table = tableRepository.findByNumber(number)
+                .orElseThrow(() -> new ResourceNotFoundException("Table", number));
+        return RestaurantTableMapper.toResponse(table);
+    }
+
+    @Override
     public RestaurantTableResponse createTable(RestaurantTableRequest request) {
         tableRepository.findByNumber(request.number()).ifPresent(existing -> {
             throw duplicateNumber(existing);

@@ -1,5 +1,6 @@
 package com.lesdelicesdupays.backend.service.implementation;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -222,6 +223,7 @@ public class MenuProposalServiceImpl implements MenuProposalService {
                 asString(payload, "imageUrl", null),
                 asList(payload, "allergens", null),
                 asUUID(payload, "categoryId", null),
+                asUUIDList(payload, "accompanimentIds", null), // DDP-67 : les propositions de plat portent les accompagnements
                 asBoolean(payload, "available"),
                 asBoolean(payload, "published")
         );
@@ -275,6 +277,29 @@ public class MenuProposalServiceImpl implements MenuProposalService {
         }
         Object value = map.get(key);
         return value instanceof List ? (List<String>) value : defaultValue;
+    }
+
+    // Liste d'identifiants (accompagnements) : null si absente ou invalide
+    private List<UUID> asUUIDList(Map<String, Object> map, String key, List<UUID> defaultValue) {
+        if (map == null) {
+            return defaultValue;
+        }
+        Object value = map.get(key);
+        if (!(value instanceof List<?> raw)) {
+            return defaultValue;
+        }
+        List<UUID> ids = new ArrayList<>();
+        for (Object item : raw) {
+            if (item == null) {
+                continue;
+            }
+            try {
+                ids.add(UUID.fromString(item.toString()));
+            } catch (IllegalArgumentException e) {
+                return defaultValue;
+            }
+        }
+        return ids;
     }
 
     private UUID asUUID(Map<String, Object> map, String key, UUID defaultValue) {

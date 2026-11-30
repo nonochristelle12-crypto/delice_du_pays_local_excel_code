@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import '../../../styles/screens/kds.css';
-import { SERVICE_KDS } from '../../../models/kdsModel';
+import EnTeteDirection from '../../components/EnTeteDirection';
 import NotificationToggle from '../../components/NotificationToggle';
 import KdsTicket from './KdsTicket';
 
@@ -11,22 +11,12 @@ function formaterHeure(date) {
   return `${heures}:${minutes}:${secondes}`;
 }
 
-function initialesDe(nom = '') {
-  return (
-    nom
-      .split(' ')
-      .filter(Boolean)
-      .map((mot) => mot[0])
-      .slice(0, 2)
-      .join('')
-      .toUpperCase() || '?'
-  );
-}
-
 /**
  * Espace Cuisine (KDS) : trois colonnes de tickets — à lancer, en
  * préparation, prêt au passe — avec minuteurs, urgences et boutons
- * d'avancement. Vue pure : l'état et les actions viennent du contrôleur.
+ * d'avancement. Réutilise le chrome commun de l'espace Direction
+ * (en-tête + pied) pour rester visuellement cohérent. Vue pure : l'état
+ * et les actions viennent du contrôleur.
  */
 export default function KdsView({
   session,
@@ -35,6 +25,8 @@ export default function KdsView({
   notificationsActives,
   onBasculerNotifications,
   onOuvrirPersonnel,
+  ongletActif,
+  onChangerOnglet,
 }) {
   const {
     filtresKds,
@@ -42,15 +34,12 @@ export default function KdsView({
     etatsKds,
     etatKds,
     colonnesKds,
-    metriquesKds,
     legendeKds,
     changerFiltreKds,
     changerEtatKds,
     lancerPreparation,
     marquerPretPasse,
     servirEnSalle,
-    rappelerDernier,
-    sonnerTicket,
   } = kds;
 
   const [heure, setHeure] = useState(() => formaterHeure(new Date()));
@@ -78,54 +67,58 @@ export default function KdsView({
   }
 
   return (
-    <div className="kds-app">
-      <header className="kds-header">
-        <div className="kds-marque">
-          <span className="kds-marque__logo">DP</span>
-          <div className="kds-marque__bloc">
-            <span className="kds-marque__titre">KDS Cuisine</span>
-            <span className="kds-marque__sous">Les Délices du Pays</span>
+    <div className="direction-app">
+      <EnTeteDirection
+        session={session}
+        onOuvrirPersonnel={onOuvrirPersonnel}
+        ongletActif={ongletActif}
+        onChangerOnglet={onChangerOnglet}
+        titre="Les Délices du Pays · Écran Cuisine"
+      />
+
+      <main className="kds-main">
+        <section className="kds-entete">
+          <div className="kds-entete__bloc">
+            <span className="eyebrow eyebrow--gold">
+              04 / Écran Cuisine (KDS)
+            </span>
+            <h1 className="kds-entete__titre">Passe centrale de la brigade</h1>
+            <p className="kds-entete__texte">
+              Trois colonnes de tickets — à lancer, en préparation, prêt au
+              passe — avec minuteurs, urgences et avancement en un geste.
+            </p>
           </div>
-        </div>
 
-        <div className="kds-outils">
-          <span className="kds-horloge">
-            <span className="material-symbols-outlined" aria-hidden="true">
-              schedule
+          <div className="kds-entete__actions">
+            <span className="kds-horloge">
+              <span className="material-symbols-outlined" aria-hidden="true">
+                schedule
+              </span>
+              {heure}
             </span>
-            {heure}
-          </span>
 
-          <button
-            type="button"
-            className="kds-icon-btn"
-            onClick={basculerPleinEcran}
-            aria-label="Basculer en plein écran"
-            title="Plein écran"
-          >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              fullscreen
-            </span>
-          </button>
+            <button
+              type="button"
+              className="kds-icon-btn"
+              onClick={basculerPleinEcran}
+              aria-label="Basculer en plein écran"
+              title="Plein écran"
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">
+                fullscreen
+              </span>
+            </button>
 
-          {notificationsSupportees ? (
-            <NotificationToggle
-              actives={notificationsActives}
-              onBasculer={onBasculerNotifications}
-            />
-          ) : null}
+            {notificationsSupportees ? (
+              <NotificationToggle
+                actives={notificationsActives}
+                onBasculer={onBasculerNotifications}
+              />
+            ) : null}
+          </div>
+        </section>
 
-          <button
-            type="button"
-            className="kds-avatar"
-            aria-label="Ouvrir la session du personnel"
-            onClick={onOuvrirPersonnel}
-          >
-            {initialesDe(session?.nom)}
-          </button>
-        </div>
-
-        <div className="kds-header__filtres">
+        <section className="kds-filtres-barre">
           <nav className="kds-filtres" aria-label="Filtrer par catégorie">
             {filtresKds.map((filtre) => {
               const actif = filtre.id === filtreKds;
@@ -164,52 +157,7 @@ export default function KdsView({
               );
             })}
           </nav>
-        </div>
-      </header>
-
-      <main className="kds-main">
-        <div className="kds-bandeau">
-          <div className="kds-bandeau__service">
-            <span className="kds-bandeau__passe">{SERVICE_KDS.passe}</span>
-            <span className="kds-bandeau__sous">
-              • {SERVICE_KDS.service}
-            </span>
-          </div>
-
-          <div className="kds-bandeau__metriques">
-            <span className="kds-chip">
-              {metriquesKds.actives} commande
-              {metriquesKds.actives > 1 ? 's' : ''} active
-              {metriquesKds.actives > 1 ? 's' : ''}
-            </span>
-            <span className="kds-chip kds-chip--or">
-              Moyenne préparation : {metriquesKds.moyennePreparation}m
-            </span>
-          </div>
-
-          <div className="kds-bandeau__actions">
-            <button
-              type="button"
-              className="kds-bouton kds-bouton--clair"
-              onClick={sonnerTicket}
-            >
-              <span className="material-symbols-outlined" aria-hidden="true">
-                volume_up
-              </span>
-              Sonnerie ticket
-            </button>
-            <button
-              type="button"
-              className="kds-bouton kds-bouton--or"
-              onClick={rappelerDernier}
-            >
-              <span className="material-symbols-outlined" aria-hidden="true">
-                history
-              </span>
-              Rappeler dernier sorti
-            </button>
-          </div>
-        </div>
+        </section>
 
         <div className="kds-colonnes">
           {colonnesKds.map((colonne) => (
@@ -245,9 +193,9 @@ export default function KdsView({
         </div>
       </main>
 
-      <footer className="kds-legende">
-        <span className="kds-legende__mention">
-          © Les Délices du Pays Douala — Système KDS tactile brigade
+      <footer className="direction-pied kds-pied">
+        <span>
+          Les Délices du Pays · Système Cuisine &amp; Service • Akwa, Douala
         </span>
         <div className="kds-legende__statuts">
           <span className="kds-legende__statut">

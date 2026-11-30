@@ -274,9 +274,9 @@ export default function ConnexionPersonnelView({
                 />
               </label>
 
-              <div className="connexion-pin__message">
+              <div className="connexion-message">
                 {erreur ? (
-                  <p className="connexion-pin__erreur" role="alert">
+                  <p className="connexion-erreur" role="alert">
                     {erreur}
                   </p>
                 ) : null}

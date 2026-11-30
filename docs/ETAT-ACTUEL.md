@@ -91,6 +91,12 @@ commandes/encaissements, KDS) est encore simulé côté front.
 - Plan de salle (occupation, priorités) ;
 - commandes et encaissements de l'espace service ;
 - KDS / écran cuisine ;
+- espace **Direction** (rôle Gérant) : gestion du menu et disponibilités,
+  création/proposition de plat, accompagnements et suppléments, historique des
+  livraisons. Écrans portés depuis `HAVN237/Delices_du_pays_frontend` et
+  alimentés par des modèles locaux (`src/models/gestionMenuModel.js`,
+  `creationPlatModel.js`, `accompagnementsModel.js`, `historiqueModel.js`) :
+  aucune écriture ne remonte à l'API pour l'instant ;
 - abonnement STOMP : le backend publie sur `/topic/staff/{userId}`,
   `/topic/client/session/{sessionId}`, `/topic/kds/orders/cook|server`, mais le
   front ne s'y abonne pas encore.

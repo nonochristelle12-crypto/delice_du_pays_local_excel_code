@@ -4,9 +4,11 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import com.lesdelicesdupays.backend.dto.request.AccompanimentRequest;
 import com.lesdelicesdupays.backend.dto.request.CategoryRequest;
 import com.lesdelicesdupays.backend.dto.request.DishOptionRequest;
 import com.lesdelicesdupays.backend.dto.request.DishRequest;
+import com.lesdelicesdupays.backend.dto.response.AccompanimentResponse;
 import com.lesdelicesdupays.backend.dto.response.CategoryResponse;
 import com.lesdelicesdupays.backend.dto.response.DishOptionResponse;
 import com.lesdelicesdupays.backend.dto.response.DishResponse;
@@ -94,6 +96,31 @@ public interface MenuService {
 
     /** Supprime une option : définitivement si jamais choisie, sinon archivée. */
     void deleteOption(UUID optionId);
+
+    // ---------- Accompagnements partagés (DDP-67 : gestion directe par le cuisinier, sans proposition) ----------
+
+    /**
+     * Tous les accompagnements non archivés (gestion et consultation personnel).
+     */
+    List<AccompanimentResponse> listAccompaniments();
+
+    /**
+     * Crée un accompagnement partagé (prix unique, réutilisable par plusieurs plats).
+     * Erreur : 409 si un accompagnement actif porte déjà ce nom.
+     */
+    AccompanimentResponse createAccompaniment(AccompanimentRequest request);
+
+    /** Modifie un accompagnement (nom, prix, disponibilité, publication). Un accompagnement archivé est introuvable. */
+    AccompanimentResponse updateAccompaniment(UUID accompanimentId, AccompanimentRequest request);
+
+    /** Supprime un accompagnement : suppression logique (archivage), il disparaît partout et laisse un tombstone. */
+    void deleteAccompaniment(UUID accompanimentId);
+
+    /**
+     * Remplace la liste des accompagnements associés à un plat.
+     * Erreur : RESOURCE_NOT_FOUND si le plat ou l'un des accompagnements n'existe pas ou est archivé.
+     */
+    DishResponse setDishAccompaniments(UUID dishId, List<UUID> accompanimentIds);
 
     // ---------- Cuisinier : rupture en service (sans validation de l'admin) ----------
 

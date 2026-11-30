@@ -10,7 +10,8 @@ import java.util.UUID;
 public record OrderItemResponse(
         UUID id,                    // Identifiant unique de la ligne
         UUID dishId,                // Référence vers le plat commandé
-        List<UUID> optionIds,       // Options choisies par le client
+        List<UUID> optionIds,       // Anciennes options choisies (commandes historiques)
+        List<UUID> accompanimentIds,// Accompagnements partagés choisis (DDP-67)
         int quantity,               // Quantité commandée
         BigDecimal unitPrice,       // Prix unitaire au moment de la commande (photo du prix à l'instant T)
         String notes,               // Remarques/instructions spécifiques (ex : "bien cuit")

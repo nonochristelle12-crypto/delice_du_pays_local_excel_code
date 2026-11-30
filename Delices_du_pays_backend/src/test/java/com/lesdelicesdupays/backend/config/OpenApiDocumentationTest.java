@@ -38,6 +38,7 @@ class OpenApiDocumentationTest {
         assertTrue(response.body().contains("/api/menu"), "le menu public doit être documenté");
         assertTrue(response.body().contains("/api/auth/login"), "la connexion du personnel doit être documentée");
         assertTrue(response.body().contains("/api/admin/tables"), "l'administration des tables doit être documentée");
+        assertTrue(response.body().contains("/api/staff/menu"), "le menu côté staff (DDP-65) doit être documenté");
         assertTrue(response.body().contains("staffJwt"), "le schéma de sécurité JWT du personnel doit être déclaré");
         assertTrue(response.body().contains("clientSession"), "le schéma de sécurité du jeton de session client doit être déclaré");
         assertTrue(response.body().contains("ErrorResponse"), "le format d'erreur commun doit être documenté");

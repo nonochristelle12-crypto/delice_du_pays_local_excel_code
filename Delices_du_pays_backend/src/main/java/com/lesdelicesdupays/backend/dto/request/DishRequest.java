@@ -37,6 +37,9 @@ public record DishRequest(
         @NotNull(message = "La catégorie est obligatoire.")
         UUID categoryId,             // Catégorie du plat (doit exister, vérifié par le service)
 
+        @Size(max = 50, message = "Trop d'accompagnements pour un plat.")
+        List<UUID> accompanimentIds, // Accompagnements partagés associés (DDP-67) ; null = inchangé
+
         Boolean available,           // null = disponible à la création, inchangé à la modification
         Boolean published            // null = publié à la création, inchangé à la modification
 ) {

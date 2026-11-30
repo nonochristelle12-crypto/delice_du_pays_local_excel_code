@@ -84,6 +84,8 @@ Get-ChildItem -Path (Join-Path $root 'src') -Recurse -Include *.jsx,*.js | ForEa
     if ($simple -match '^[a-z][a-z0-9_]*$') { $names[$simple] = $true }
   }
   foreach ($m in [regex]::Matches($text, "icone:\s*'([a-z0-9_]+)'")) { $names[$m.Groups[1].Value] = $true }
+  # Icon name passed as a JSX attribute: icone="inventory_2".
+  foreach ($m in [regex]::Matches($text, 'icone="([a-z0-9_]+)"')) { $names[$m.Groups[1].Value] = $true }
   foreach ($m in [regex]::Matches($text, "icone:\s*urgent \? '([a-z0-9_]+)' : '([a-z0-9_]+)'")) {
     $names[$m.Groups[1].Value] = $true
     $names[$m.Groups[2].Value] = $true

@@ -13,6 +13,10 @@ import MenuView from './views/screens/MenuView';
 import PlatView from './views/screens/PlatView';
 import SuiviView from './views/screens/SuiviView';
 import EspaceServiceView from './views/screens/staff/EspaceServiceView';
+import AccompagnementsView from './views/screens/staff/AccompagnementsView';
+import CreationPlatView from './views/screens/staff/CreationPlatView';
+import GestionMenuView from './views/screens/staff/GestionMenuView';
+import HistoriqueView from './views/screens/staff/HistoriqueView';
 import KdsView from './views/screens/staff/KdsView';
 
 function EcranCourant({ app }) {
@@ -138,15 +142,21 @@ export default function App() {
   const app = useAppController();
   const espaceService = Boolean(app.sessionPersonnel);
   const espaceCuisine = app.roleSessionPersonnel?.id === 'cuisinier';
+  const espaceDirection = app.roleSessionPersonnel?.id === 'gerant';
+  const afficherKds = espaceCuisine || (espaceDirection && app.vueCuisine);
+  const afficherDirection = espaceDirection && !app.vueCuisine;
+  const ongletsDirection = espaceDirection
+    ? app.changerOngletDirection
+    : undefined;
 
   return (
     <div
       className={`app-shell${espaceService ? ' app-shell--staff' : ''}${
-        espaceCuisine ? ' app-shell--kds' : ''
-      }`}
+        afficherKds ? ' app-shell--kds' : ''
+      }${afficherDirection ? ' app-shell--direction' : ''}`}
     >
       {espaceService ? (
-        espaceCuisine ? (
+        afficherKds ? (
           <KdsView
             session={app.sessionPersonnel}
             kds={app.kds}
@@ -154,7 +164,45 @@ export default function App() {
             notificationsActives={app.notificationsActives}
             onBasculerNotifications={app.basculerNotifications}
             onOuvrirPersonnel={app.ouvrirPersonnel}
+            ongletActif={espaceDirection ? 'kds' : undefined}
+            onChangerOnglet={ongletsDirection}
           />
+        ) : espaceDirection ? (
+          app.ecranDirection === 'creation' ? (
+            <CreationPlatView
+              session={app.sessionPersonnel}
+              creation={app.creationPlat}
+              onOuvrirPersonnel={app.ouvrirPersonnel}
+              onRetour={app.retourGestionMenu}
+              ongletActif={app.ecranDirection}
+              onChangerOnglet={ongletsDirection}
+            />
+          ) : app.ecranDirection === 'accompagnements' ? (
+            <AccompagnementsView
+              session={app.sessionPersonnel}
+              accompagnements={app.accompagnementsGestion}
+              onOuvrirPersonnel={app.ouvrirPersonnel}
+              ongletActif={app.ecranDirection}
+              onChangerOnglet={ongletsDirection}
+            />
+          ) : app.ecranDirection === 'historique' ? (
+            <HistoriqueView
+              session={app.sessionPersonnel}
+              historique={app.historique}
+              onOuvrirPersonnel={app.ouvrirPersonnel}
+              ongletActif={app.ecranDirection}
+              onChangerOnglet={ongletsDirection}
+            />
+          ) : (
+            <GestionMenuView
+              session={app.sessionPersonnel}
+              menu={app.menuGestion}
+              onOuvrirPersonnel={app.ouvrirPersonnel}
+              onCreerPlat={app.ouvrirCreationPlat}
+              ongletActif={app.ecranDirection}
+              onChangerOnglet={ongletsDirection}
+            />
+          )
         ) : (
           <EspaceServiceView
             session={app.sessionPersonnel}

@@ -19,9 +19,9 @@ public record MenuSyncResponse(
         Instant serverTime,                 // À conserver par le client pour la prochaine synchro
         List<CategoryResponse> categories,  // Catégories publiées créées ou modifiées
         List<DishResponse> dishes,          // Plats publiés et non archivés créés ou modifiés
-        List<DishOptionResponse> options,   // Options publiées et non archivées créées ou modifiées
+        List<AccompanimentResponse> accompaniments, // Accompagnements publiés et non archivés créés ou modifiés (DDP-67)
         List<UUID> removedCategoryIds,      // Catégories devenues invisibles (dépubliées)
         List<UUID> removedDishIds,          // Plats archivés ou dépubliés
-        List<UUID> removedOptionIds         // Options archivées ou dépubliées
+        List<UUID> removedAccompanimentIds  // Accompagnements archivés ou dépubliés
 ) {
 }

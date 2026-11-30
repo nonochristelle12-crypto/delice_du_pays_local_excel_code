@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ACCOMPAGNEMENTS,
   NIVEAUX_PIMENT,
-  formatPrix,
   getGroupesMenu,
   getPlatsSignature,
 } from '../models/platModel';
@@ -31,7 +30,11 @@ import { appelerServeurApi } from '../models/appelModel';
 import { compterMembresParRole } from '../models/personnelModel';
 import { afficherNotification } from '../models/notificationModel';
 import { ECRANS } from './ecrans';
+import { useAccompagnementsController } from './accompagnementsController';
 import { useCommandeController } from './commandeController';
+import { useCreationPlatController } from './creationPlatController';
+import { useGestionMenuController } from './gestionMenuController';
+import { useHistoriqueController } from './historiqueController';
 import { useInstallationController } from './installationController';
 import { useKdsController } from './kdsController';
 import { useMenuController } from './menuController';
@@ -43,6 +46,9 @@ import { useServiceController } from './serviceController';
 export { ECRANS };
 
 const DUREE_TOAST = 3200;
+
+/** Écrans atteignables depuis la barre d'onglets de l'espace Direction. */
+const ONGLETS_DIRECTION = ['menu', 'creation', 'accompagnements', 'historique'];
 
 /**
  * Contrôleur applicatif : façade qui compose les contrôleurs spécialisés
@@ -75,6 +81,8 @@ export function useAppController() {
   );
   const [confirmationChangement, setConfirmationChangement] = useState(null);
   const [toast, setToast] = useState(null);
+  const [ecranDirection, setEcranDirection] = useState('menu');
+  const [vueCuisine, setVueCuisine] = useState(false);
 
   const afficherToast = useCallback((message) => {
     setToast({ id: Date.now(), message });
@@ -221,6 +229,10 @@ export function useAppController() {
     sessionPersonnel: personnelCtrl.sessionPersonnel,
   });
   const kdsCtrl = useKdsController({ afficherToast });
+  const gestionMenuCtrl = useGestionMenuController({ afficherToast });
+  const creationPlatCtrl = useCreationPlatController({ afficherToast });
+  const accompagnementsCtrl = useAccompagnementsController({ afficherToast });
+  const historiqueCtrl = useHistoriqueController({ afficherToast });
   const menuCtrl = useMenuController({
     ecran,
     naviguer,
@@ -326,11 +338,11 @@ export function useAppController() {
     } else {
       resumePersonnel = {
         stats: [
-          { valeur: TABLES.length, libelle: 'Tables' },
-          { valeur: nbCommandes, libelle: 'Commandes' },
-          { valeur: formatPrix(totalPanier), libelle: 'Panier FCFA' },
+          { valeur: gestionMenuCtrl.metriques.total, libelle: 'Plats' },
+          { valeur: gestionMenuCtrl.metriques.actifs, libelle: 'Actifs' },
+          { valeur: gestionMenuCtrl.metriques.enAttente, libelle: 'À valider' },
         ],
-        message: `${compterMembresParRole('serveur')} serveurs · ${compterMembresParRole('cuisinier')} en cuisine · ${compterMembresParRole('gerant')} à la direction.`,
+        message: `${compterMembresParRole('serveur')} serveurs · ${compterMembresParRole('cuisinier')} en cuisine · Gestion du menu & disponibilités.`,
       };
     }
   }
@@ -433,6 +445,42 @@ export function useAppController() {
     naviguer(ECRANS.TABLE);
   }
 
+  function ouvrirCreationPlat() {
+    changerOngletDirection('creation');
+  }
+
+  function retourGestionMenu() {
+    changerOngletDirection('menu');
+  }
+
+  /**
+   * Navigation par onglets dans les espaces Direction / Cuisine.
+   * L'onglet « kds » bascule l'affichage vers l'écran Cuisine ; les autres
+   * reviennent dans l'espace Direction sur l'écran demandé.
+   */
+  function changerOngletDirection(id) {
+    if (id === 'kds') {
+      setVueCuisine(true);
+      return;
+    }
+
+    if (!ONGLETS_DIRECTION.includes(id)) return;
+    setVueCuisine(false);
+    setEcranDirection(id);
+  }
+
+  function connecterPersonnel() {
+    setEcranDirection('menu');
+    setVueCuisine(false);
+    personnelCtrl.connecterPersonnel();
+  }
+
+  function deconnecterPersonnel() {
+    setEcranDirection('menu');
+    setVueCuisine(false);
+    personnelCtrl.deconnecterPersonnel();
+  }
+
   return {
     ecran,
     table,
@@ -499,6 +547,12 @@ export function useAppController() {
     resumePersonnel,
     service: serviceCtrl,
     kds: kdsCtrl,
+    menuGestion: gestionMenuCtrl,
+    creationPlat: creationPlatCtrl,
+    accompagnementsGestion: accompagnementsCtrl,
+    historique: historiqueCtrl,
+    ecranDirection,
+    vueCuisine,
     selectionnerTable,
     confirmerTable,
     confirmerChangementTable,
@@ -510,8 +564,11 @@ export function useAppController() {
     changerMembrePersonnel: personnelCtrl.changerMembrePersonnel,
     changerEmailPersonnel: personnelCtrl.changerEmailPersonnel,
     changerMotDePassePersonnel: personnelCtrl.changerMotDePassePersonnel,
-    connecterPersonnel: personnelCtrl.connecterPersonnel,
-    deconnecterPersonnel: personnelCtrl.deconnecterPersonnel,
+    connecterPersonnel,
+    deconnecterPersonnel,
+    ouvrirCreationPlat,
+    retourGestionMenu,
+    changerOngletDirection,
     ouvrirComplements: panierCtrl.ouvrirComplements,
     fermerComplements: panierCtrl.fermerComplements,
     changerAccompagnementComplement: panierCtrl.changerAccompagnementComplement,

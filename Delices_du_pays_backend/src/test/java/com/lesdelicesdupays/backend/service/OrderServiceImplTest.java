@@ -14,6 +14,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -40,6 +41,7 @@ import com.lesdelicesdupays.backend.exception.BusinessRuleException;
 import com.lesdelicesdupays.backend.exception.ErrorCode;
 import com.lesdelicesdupays.backend.exception.InvalidOrderTransitionException;
 import com.lesdelicesdupays.backend.exception.ResourceNotFoundException;
+import com.lesdelicesdupays.backend.model.Accompaniment;
 import com.lesdelicesdupays.backend.model.ClientSession;
 import com.lesdelicesdupays.backend.model.Dish;
 import com.lesdelicesdupays.backend.model.DishOption;
@@ -47,6 +49,7 @@ import com.lesdelicesdupays.backend.model.Order;
 import com.lesdelicesdupays.backend.model.OrderItem;
 import com.lesdelicesdupays.backend.model.RestaurantTable;
 import com.lesdelicesdupays.backend.repository.ClientSessionRepository;
+import com.lesdelicesdupays.backend.repository.AccompanimentRepository;
 import com.lesdelicesdupays.backend.repository.DishOptionRepository;
 import com.lesdelicesdupays.backend.repository.DishRepository;
 import com.lesdelicesdupays.backend.repository.OrderRepository;
@@ -65,6 +68,7 @@ class OrderServiceImplTest {
     private RestaurantTableRepository tableRepository;
     private DishRepository dishRepository;
     private DishOptionRepository dishOptionRepository;
+    private AccompanimentRepository accompanimentRepository;
     private NotificationService notificationService;
     private TaskScheduler taskScheduler;
     private KdsWebSocketService kdsWebSocketService;
@@ -77,11 +81,12 @@ class OrderServiceImplTest {
         tableRepository = mock(RestaurantTableRepository.class);
         dishRepository = mock(DishRepository.class);
         dishOptionRepository = mock(DishOptionRepository.class);
+        accompanimentRepository = mock(AccompanimentRepository.class);
         notificationService = mock(NotificationService.class);
         taskScheduler = mock(TaskScheduler.class);
         kdsWebSocketService = mock(KdsWebSocketService.class);
         service = new OrderServiceImpl(orderRepository, sessionRepository, tableRepository,
-                dishRepository, dishOptionRepository, notificationService, taskScheduler, 0L,
+                dishRepository, dishOptionRepository, accompanimentRepository, notificationService, taskScheduler, 0L,
                 kdsWebSocketService);
     }
 
@@ -94,7 +99,7 @@ class OrderServiceImplTest {
 
         ApiException ex = assertThrows(ApiException.class, () -> service.placeOrder(
                 UUID.randomUUID(), new CreateOrderRequest(null,
-                        List.of(new OrderItemRequest(UUID.randomUUID(), null, 1, null)), null)));
+                        List.of(new OrderItemRequest(UUID.randomUUID(), null, null, 1, null)), null)));
         assertEquals(ErrorCode.UNAUTHORIZED, ex.getErrorCode());
     }
 
@@ -107,7 +112,7 @@ class OrderServiceImplTest {
 
         BusinessRuleException ex = assertThrows(BusinessRuleException.class, () -> service.placeOrder(
                 UUID.randomUUID(), new CreateOrderRequest(null,
-                        List.of(new OrderItemRequest(UUID.randomUUID(), null, 1, null)), null)));
+                        List.of(new OrderItemRequest(UUID.randomUUID(), null, null, 1, null)), null)));
         assertEquals(ErrorCode.TABLE_INACTIVE, ex.getErrorCode());
     }
 
@@ -123,7 +128,7 @@ class OrderServiceImplTest {
 
         BusinessRuleException ex = assertThrows(BusinessRuleException.class, () -> service.placeOrder(
                 UUID.randomUUID(), new CreateOrderRequest(null,
-                        List.of(new OrderItemRequest(dish.getId(), null, 1, null)), null)));
+                        List.of(new OrderItemRequest(dish.getId(), null, null, 1, null)), null)));
         assertEquals(ErrorCode.DISH_UNAVAILABLE, ex.getErrorCode());
     }
 
@@ -140,7 +145,7 @@ class OrderServiceImplTest {
 
         assertThrows(ResourceNotFoundException.class, () -> service.placeOrder(
                 UUID.randomUUID(), new CreateOrderRequest(null,
-                        List.of(new OrderItemRequest(dish.getId(), List.of(foreign.getId()), 1, null)), null)));
+                        List.of(new OrderItemRequest(dish.getId(), List.of(foreign.getId()), null, 1, null)), null)));
     }
 
     @Test
@@ -158,12 +163,51 @@ class OrderServiceImplTest {
 
         OrderResponse response = service.placeOrder(sessionId, new CreateOrderRequest("  ",
                 List.of(new OrderItemRequest(dish.getId(),
-                        List.of(option.getId(), option.getId()), 2, "  ")), null));
+                        List.of(option.getId(), option.getId()), null, 2, "  ")), null));
 
         assertEquals(new BigDecimal("11000"), response.total());
         assertEquals(1, response.items().get(0).optionIds().size());
         assertEquals(OrderStatus.PENDING, response.status());
         assertEquals(2, response.tableNumber(), "le ticket doit porter le numéro de table lisible");
+    }
+
+    @Test
+    @DisplayName("Le total inclut le supplément d'un accompagnement partagé (DDP-67)")
+    void totalAvecAccompagnement() {
+        UUID tableId = UUID.randomUUID();
+        UUID sessionId = UUID.randomUUID();
+        when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(activeSession(tableId)));
+        when(tableRepository.findById(tableId)).thenReturn(Optional.of(new RestaurantTable(2, true)));
+        Dish dish = dish();
+        Accompaniment accompaniment = new Accompaniment("Plantains supplémentaires", new BigDecimal("500"));
+        accompaniment.setId(UUID.randomUUID());
+        dish.setAccompanimentIds(new ArrayList<>(List.of(accompaniment.getId())));
+        when(dishRepository.findById(dish.getId())).thenReturn(Optional.of(dish));
+        when(accompanimentRepository.findById(accompaniment.getId())).thenReturn(Optional.of(accompaniment));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        OrderResponse response = service.placeOrder(sessionId, new CreateOrderRequest(null,
+                List.of(new OrderItemRequest(dish.getId(), null, List.of(accompaniment.getId()), 2, null)), null));
+
+        assertEquals(new BigDecimal("11000"), response.total());
+        assertEquals(1, response.items().get(0).accompanimentIds().size());
+    }
+
+    @Test
+    @DisplayName("Un accompagnement non associé au plat est refusé avec 404 (DDP-67)")
+    void accompagnementNonAssocieRefuse() {
+        UUID tableId = UUID.randomUUID();
+        when(sessionRepository.findById(any(UUID.class))).thenReturn(Optional.of(activeSession(tableId)));
+        when(tableRepository.findById(tableId)).thenReturn(Optional.of(new RestaurantTable(2, true)));
+        Dish dish = dish();
+        when(dishRepository.findById(dish.getId())).thenReturn(Optional.of(dish));
+        Accompaniment foreign = new Accompaniment("Autre plat", BigDecimal.ZERO);
+        foreign.setId(UUID.randomUUID());
+        when(accompanimentRepository.findById(foreign.getId())).thenReturn(Optional.of(foreign));
+
+        assertThrows(ResourceNotFoundException.class, () -> service.placeOrder(
+                UUID.randomUUID(), new CreateOrderRequest(null,
+                        List.of(new OrderItemRequest(dish.getId(), null, List.of(foreign.getId()), 1, null)), null)));
     }
 
     // ---------- Idempotence hors-ligne ----------
@@ -180,7 +224,7 @@ class OrderServiceImplTest {
                 .thenReturn(Optional.of(existing));
 
         OrderResponse response = service.placeOrder(sessionId, new CreateOrderRequest(null,
-                List.of(new OrderItemRequest(UUID.randomUUID(), null, 1, null)), "req-123"));
+                List.of(new OrderItemRequest(UUID.randomUUID(), null, null, 1, null)), "req-123"));
 
         assertEquals(existing.getId(), response.id());
         verify(orderRepository, never()).save(any(Order.class));
@@ -201,7 +245,7 @@ class OrderServiceImplTest {
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
 
         service.placeOrder(sessionId, new CreateOrderRequest(null,
-                List.of(new OrderItemRequest(dish.getId(), null, 1, null)), "req-456"));
+                List.of(new OrderItemRequest(dish.getId(), null, null, 1, null)), "req-456"));
 
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
         verify(orderRepository).save(captor.capture());
@@ -221,7 +265,7 @@ class OrderServiceImplTest {
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
 
         service.placeOrder(sessionId, new CreateOrderRequest(null,
-                List.of(new OrderItemRequest(dish.getId(), null, 1, null)), "   "));
+                List.of(new OrderItemRequest(dish.getId(), null, null, 1, null)), "   "));
 
         verify(orderRepository, never()).findBySessionIdAndClientRequestId(any(UUID.class), any());
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
@@ -247,7 +291,7 @@ class OrderServiceImplTest {
                 .thenThrow(new DuplicateKeyException("idx_session_clientRequestId"));
 
         OrderResponse response = service.placeOrder(sessionId, new CreateOrderRequest(null,
-                List.of(new OrderItemRequest(dish.getId(), null, 1, null)), "req-789"));
+                List.of(new OrderItemRequest(dish.getId(), null, null, 1, null)), "req-789"));
 
         assertEquals(winner.getId(), response.id());
     }
@@ -362,7 +406,7 @@ class OrderServiceImplTest {
                 .thenAnswer(inv -> Optional.of(order(OrderStatus.PENDING, sessionId, tableId, List.of())));
 
         service.placeOrder(sessionId, new CreateOrderRequest(null,
-                List.of(new OrderItemRequest(dish.getId(), null, 1, null)), null));
+                List.of(new OrderItemRequest(dish.getId(), null, null, 1, null)), null));
 
         verify(notificationService).notifyRoles(eq(List.of(Role.SERVER)), eq(NotificationType.ORDER_PLACED),
                 anyString());
@@ -422,7 +466,7 @@ class OrderServiceImplTest {
         when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
 
         assertThrows(InvalidOrderTransitionException.class, () -> service.modifyOrder(order.getId(),
-                new ModifyOrderRequest(null, List.of(new OrderItemRequest(UUID.randomUUID(), null, 1, null)))));
+                new ModifyOrderRequest(null, List.of(new OrderItemRequest(UUID.randomUUID(), null, null, 1, null)))));
     }
 
     @Test

@@ -26,9 +26,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Sort;
 
+import com.lesdelicesdupays.backend.dto.request.AccompanimentRequest;
 import com.lesdelicesdupays.backend.dto.request.CategoryRequest;
 import com.lesdelicesdupays.backend.dto.request.DishOptionRequest;
 import com.lesdelicesdupays.backend.dto.request.DishRequest;
+import com.lesdelicesdupays.backend.dto.response.AccompanimentResponse;
 import com.lesdelicesdupays.backend.dto.response.CategoryResponse;
 import com.lesdelicesdupays.backend.dto.response.DishOptionResponse;
 import com.lesdelicesdupays.backend.dto.response.DishResponse;
@@ -39,9 +41,11 @@ import com.lesdelicesdupays.backend.exception.BusinessRuleException;
 import com.lesdelicesdupays.backend.exception.DuplicateResourceException;
 import com.lesdelicesdupays.backend.exception.ErrorCode;
 import com.lesdelicesdupays.backend.exception.ResourceNotFoundException;
+import com.lesdelicesdupays.backend.model.Accompaniment;
 import com.lesdelicesdupays.backend.model.Category;
 import com.lesdelicesdupays.backend.model.Dish;
 import com.lesdelicesdupays.backend.model.DishOption;
+import com.lesdelicesdupays.backend.repository.AccompanimentRepository;
 import com.lesdelicesdupays.backend.repository.CategoryRepository;
 import com.lesdelicesdupays.backend.repository.DishOptionRepository;
 import com.lesdelicesdupays.backend.repository.DishRepository;
@@ -56,6 +60,7 @@ class MenuServiceImplTest {
     private CategoryRepository categoryRepository;
     private DishRepository dishRepository;
     private DishOptionRepository dishOptionRepository;
+    private AccompanimentRepository accompanimentRepository;
     private NotificationService notificationService;
     private MenuServiceImpl service;
 
@@ -64,9 +69,10 @@ class MenuServiceImplTest {
         categoryRepository = mock(CategoryRepository.class);
         dishRepository = mock(DishRepository.class);
         dishOptionRepository = mock(DishOptionRepository.class);
+        accompanimentRepository = mock(AccompanimentRepository.class);
         notificationService = mock(NotificationService.class);
         service = new MenuServiceImpl(categoryRepository, dishRepository, dishOptionRepository,
-                notificationService);
+                accompanimentRepository, notificationService);
     }
 
     // ---------- Consultation client ----------
@@ -286,6 +292,76 @@ class MenuServiceImplTest {
         assertEquals("Entrées", response.name());
     }
 
+    // ---------- Accompagnements partagés (DDP-67) ----------
+
+    @Test
+    @DisplayName("Un accompagnement est publié, disponible et gratuit par défaut à la création")
+    void accompagnementPublieParDefaut() {
+        when(accompanimentRepository.findByDeletedFalse()).thenReturn(List.of());
+        when(accompanimentRepository.save(any(Accompaniment.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        AccompanimentResponse response = service.createAccompaniment(
+                new AccompanimentRequest("Sans piment", null, null, null));
+
+        assertEquals("Sans piment", response.name());
+        assertEquals(BigDecimal.ZERO, response.extraPrice());
+        assertTrue(response.available());
+        assertTrue(response.published());
+    }
+
+    @Test
+    @DisplayName("Un nom d'accompagnement déjà utilisé est refusé (409)")
+    void doublonDAccompagnementRefuse() {
+        Accompaniment existing = new Accompaniment("Sans piment", BigDecimal.ZERO);
+        existing.setId(UUID.randomUUID());
+        when(accompanimentRepository.findByDeletedFalse()).thenReturn(List.of(existing));
+
+        assertThrows(DuplicateResourceException.class, () -> service.createAccompaniment(
+                new AccompanimentRequest(" sans piment ", null, null, null)));
+    }
+
+    @Test
+    @DisplayName("Supprimer un accompagnement l'archive au lieu de l'effacer")
+    void accompagnementArchive() {
+        Accompaniment accompaniment = new Accompaniment("Sauce moutarde", new BigDecimal("300"));
+        accompaniment.setId(UUID.randomUUID());
+        when(accompanimentRepository.findById(accompaniment.getId())).thenReturn(Optional.of(accompaniment));
+        when(accompanimentRepository.save(any(Accompaniment.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.deleteAccompaniment(accompaniment.getId());
+
+        assertTrue(accompaniment.isDeleted());
+        assertFalse(accompaniment.isPublished());
+        verify(accompanimentRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("Associer un accompagnement inconnu à un plat renvoie 404")
+    void accompagnementInconnuSurPlatRefuse() {
+        Dish dish = dish("Poulet DG", UUID.randomUUID());
+        UUID unknownId = UUID.randomUUID();
+        when(dishRepository.findById(dish.getId())).thenReturn(Optional.of(dish));
+        when(accompanimentRepository.findById(unknownId)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> service.setDishAccompaniments(dish.getId(), List.of(unknownId)));
+    }
+
+    @Test
+    @DisplayName("Associer un accompagnement actif à un plat l'enregistre")
+    void accompagnementAssocieAuPlat() {
+        Dish dish = dish("Poulet DG", UUID.randomUUID());
+        Accompaniment accompaniment = new Accompaniment("Bâton de manioc", new BigDecimal("500"));
+        accompaniment.setId(UUID.randomUUID());
+        when(dishRepository.findById(dish.getId())).thenReturn(Optional.of(dish));
+        when(accompanimentRepository.findById(accompaniment.getId())).thenReturn(Optional.of(accompaniment));
+        when(dishRepository.save(any(Dish.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.setDishAccompaniments(dish.getId(), List.of(accompaniment.getId()));
+
+        assertEquals(List.of(accompaniment.getId()), dish.getAccompanimentIds());
+    }
+
     // ---------- Synchronisation hors-ligne ----------
 
     @Test
@@ -294,18 +370,18 @@ class MenuServiceImplTest {
         UUID categoryId = UUID.randomUUID();
         Category category = new Category("Plats", 1);
         Dish dish = dish("Poulet DG", categoryId);
-        DishOption option = new DishOption("Sans piment", BigDecimal.ZERO, dish.getId());
+        Accompaniment accompaniment = new Accompaniment("Sans piment", BigDecimal.ZERO);
         when(categoryRepository.findAll(any(Sort.class))).thenReturn(List.of(category));
         when(dishRepository.findAll(any(Sort.class))).thenReturn(List.of(dish));
-        when(dishOptionRepository.findAll(any(Sort.class))).thenReturn(List.of(option));
+        when(accompanimentRepository.findAll(any(Sort.class))).thenReturn(List.of(accompaniment));
 
         MenuSyncResponse response = service.syncPublishedMenu(null);
 
         assertEquals(1, response.categories().size());
         assertEquals(1, response.dishes().size());
-        assertEquals(1, response.options().size());
+        assertEquals(1, response.accompaniments().size());
         assertTrue(response.removedDishIds().isEmpty());
-        assertTrue(response.removedOptionIds().isEmpty());
+        assertTrue(response.removedAccompanimentIds().isEmpty());
         assertNotNull(response.serverTime());
         verify(categoryRepository, never()).findByUpdatedAtAfter(any());
     }
@@ -323,7 +399,7 @@ class MenuServiceImplTest {
         archived.setDeleted(true);
         when(categoryRepository.findByUpdatedAtAfter(since)).thenReturn(List.of());
         when(dishRepository.findByUpdatedAtAfter(since)).thenReturn(List.of(visible, unpublished, archived));
-        when(dishOptionRepository.findByUpdatedAtAfter(since)).thenReturn(List.of());
+        when(accompanimentRepository.findByUpdatedAtAfter(since)).thenReturn(List.of());
 
         MenuSyncResponse response = service.syncPublishedMenu(since);
 
@@ -333,33 +409,33 @@ class MenuServiceImplTest {
     }
 
     @Test
-    @DisplayName("Une catégorie ou une option dépubliée ou archivée est signalée comme retirée")
-    void syncDeltaSignaleCategoriesEtOptionsRetirees() {
+    @DisplayName("Une catégorie ou un accompagnement dépublié ou archivé est signalé comme retiré")
+    void syncDeltaSignaleCategoriesEtAccompagnementsRetires() {
         Instant since = Instant.parse("2026-11-22T10:00:00Z");
         Category hiddenCategory = new Category("Brouillon", 9);
         hiddenCategory.setPublished(false);
         Category archivedCategory = new Category("Ancienne catégorie", 10);
         archivedCategory.setPublished(false);
         archivedCategory.setDeleted(true);
-        DishOption hiddenOption = new DishOption("Secret", BigDecimal.ZERO, UUID.randomUUID());
-        hiddenOption.setPublished(false);
-        DishOption archivedOption = new DishOption("Ancienne option", BigDecimal.ZERO, UUID.randomUUID());
-        archivedOption.setPublished(false);
-        archivedOption.setDeleted(true);
+        Accompaniment hiddenAccompaniment = new Accompaniment("Secret", BigDecimal.ZERO);
+        hiddenAccompaniment.setPublished(false);
+        Accompaniment archivedAccompaniment = new Accompaniment("Ancien accompagnement", BigDecimal.ZERO);
+        archivedAccompaniment.setPublished(false);
+        archivedAccompaniment.setDeleted(true);
         when(categoryRepository.findByUpdatedAtAfter(since))
                 .thenReturn(List.of(hiddenCategory, archivedCategory));
         when(dishRepository.findByUpdatedAtAfter(since)).thenReturn(List.of());
-        when(dishOptionRepository.findByUpdatedAtAfter(since))
-                .thenReturn(List.of(hiddenOption, archivedOption));
+        when(accompanimentRepository.findByUpdatedAtAfter(since))
+                .thenReturn(List.of(hiddenAccompaniment, archivedAccompaniment));
 
         MenuSyncResponse response = service.syncPublishedMenu(since);
 
         assertTrue(response.categories().isEmpty());
-        assertTrue(response.options().isEmpty());
+        assertTrue(response.accompaniments().isEmpty());
         assertEquals(Set.of(hiddenCategory.getId(), archivedCategory.getId()),
                 Set.copyOf(response.removedCategoryIds()));
-        assertEquals(Set.of(hiddenOption.getId(), archivedOption.getId()),
-                Set.copyOf(response.removedOptionIds()));
+        assertEquals(Set.of(hiddenAccompaniment.getId(), archivedAccompaniment.getId()),
+                Set.copyOf(response.removedAccompanimentIds()));
     }
 
     // ---------- Outils ----------
@@ -372,6 +448,6 @@ class MenuServiceImplTest {
     }
 
     private static DishRequest dishRequest(String name, UUID categoryId) {
-        return new DishRequest(name, null, new BigDecimal("5000"), null, null, categoryId, null, null);
+        return new DishRequest(name, null, new BigDecimal("5000"), null, null, categoryId, null, null, null);
     }
 }

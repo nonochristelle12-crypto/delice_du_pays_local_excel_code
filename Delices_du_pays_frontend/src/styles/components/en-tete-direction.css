@@ -1,0 +1,195 @@
+/* =========================================================
+   Espace Direction — chrome commun (coquille + en-tête)
+   Partagé par « Gestion du menu » et « Créer un plat »
+   ========================================================= */
+
+.direction-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background:
+    radial-gradient(
+      circle at 50% -6%,
+      rgba(201, 160, 67, 0.08) 0%,
+      rgba(201, 160, 67, 0) 40%
+    ),
+    var(--bg);
+  color: var(--ink);
+}
+
+/* La coquille s'élargit pour la direction (poste de travail) */
+.app-shell.app-shell--direction {
+  max-width: 1280px;
+  background: var(--surface);
+}
+
+.direction-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 20px;
+  padding-top: calc(12px + var(--safe-top));
+  border-bottom: 1px solid var(--hairline);
+  background: rgba(252, 249, 244, 0.94);
+  box-shadow: 0 1px 10px rgba(78, 70, 55, 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.direction-marque {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.direction-marque__logo {
+  display: grid;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #090001;
+  box-shadow: 0 0 0 1px rgba(201, 160, 67, 0.55);
+  place-items: center;
+}
+
+.direction-marque__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.direction-marque__titre {
+  overflow: hidden;
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.direction-outils {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.direction-reseau {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-warm);
+  color: var(--sage);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.direction-reseau__point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sage);
+  animation: status-pulse 2.4s ease-out infinite;
+}
+
+.direction-avatar {
+  display: grid;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--surface-card);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d8b84f 0%, #a37f2c 100%);
+  color: var(--chocolat);
+  font-family: var(--font-title);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px rgba(163, 127, 44, 0.4);
+  place-items: center;
+  transition: transform 0.15s ease;
+}
+
+.direction-avatar:active {
+  transform: scale(0.95);
+}
+
+/* ---------- Onglets de navigation Direction ---------- */
+
+.direction-onglets {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(235, 232, 226, 0.6);
+}
+
+.direction-onglet {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.direction-onglet .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.direction-onglet:hover {
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--gold-deep);
+}
+
+.direction-onglet.is-actif {
+  background: var(--surface-card);
+  color: var(--gold-deep);
+  box-shadow: var(--shadow-soft);
+}
+
+
+.direction-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 20px;
+  padding-bottom: calc(20px + var(--safe-bottom));
+  background: var(--surface-warm);
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 639px) {
+  .direction-reseau {
+    display: none;
+  }
+}
+
+@media (max-width: 479px) {
+  .direction-marque__titre {
+    font-size: 15px;
+  }
+}

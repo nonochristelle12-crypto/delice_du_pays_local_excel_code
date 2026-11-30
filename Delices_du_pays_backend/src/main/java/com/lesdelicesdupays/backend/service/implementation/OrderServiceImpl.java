@@ -42,6 +42,7 @@ import com.lesdelicesdupays.backend.exception.ErrorCode;
 import com.lesdelicesdupays.backend.exception.InvalidOrderTransitionException;
 import com.lesdelicesdupays.backend.exception.ResourceNotFoundException;
 import com.lesdelicesdupays.backend.mapper.OrderMapper;
+import com.lesdelicesdupays.backend.model.Accompaniment;
 import com.lesdelicesdupays.backend.model.ClientSession;
 import com.lesdelicesdupays.backend.model.Dish;
 import com.lesdelicesdupays.backend.model.DishOption;
@@ -49,6 +50,7 @@ import com.lesdelicesdupays.backend.model.Order;
 import com.lesdelicesdupays.backend.model.OrderItem;
 import com.lesdelicesdupays.backend.model.RestaurantTable;
 import com.lesdelicesdupays.backend.repository.ClientSessionRepository;
+import com.lesdelicesdupays.backend.repository.AccompanimentRepository;
 import com.lesdelicesdupays.backend.repository.DishOptionRepository;
 import com.lesdelicesdupays.backend.repository.DishRepository;
 import com.lesdelicesdupays.backend.repository.OrderRepository;
@@ -88,6 +90,7 @@ public class OrderServiceImpl implements OrderService {
     private final RestaurantTableRepository tableRepository;
     private final DishRepository dishRepository;
     private final DishOptionRepository dishOptionRepository;
+    private final AccompanimentRepository accompanimentRepository;
     private final NotificationService notificationService;
     private final TaskScheduler taskScheduler;
     private final long serverDelaySeconds;
@@ -98,6 +101,7 @@ public class OrderServiceImpl implements OrderService {
                             RestaurantTableRepository tableRepository,
                             DishRepository dishRepository,
                             DishOptionRepository dishOptionRepository,
+                            AccompanimentRepository accompanimentRepository,
                             NotificationService notificationService,
                             TaskScheduler taskScheduler,
                             @Value("${app.order.server-delay-seconds:0}") long serverDelaySeconds,
@@ -107,6 +111,7 @@ public class OrderServiceImpl implements OrderService {
         this.tableRepository = tableRepository;
         this.dishRepository = dishRepository;
         this.dishOptionRepository = dishOptionRepository;
+        this.accompanimentRepository = accompanimentRepository;
         this.notificationService = notificationService;
         this.taskScheduler = taskScheduler;
         this.serverDelaySeconds = serverDelaySeconds;
@@ -369,9 +374,21 @@ public class OrderServiceImpl implements OrderService {
                         .orElseThrow(() -> new ResourceNotFoundException("Option", optionId));
                 unitPrice = unitPrice.add(option.getExtraPrice());
             }
+            // Accompagnements partagés (DDP-67) : publiés, non archivés, disponibles et associés à CE plat
+            List<UUID> accompanimentIds = (request.accompanimentIds() == null)
+                    ? List.of()
+                    : request.accompanimentIds().stream().distinct().toList();
+            for (UUID accompanimentId : accompanimentIds) {
+                Accompaniment accompaniment = accompanimentRepository.findById(accompanimentId)
+                        .filter(candidate -> candidate.isPublished() && !candidate.isDeleted() && candidate.isAvailable()
+                                && dish.getAccompanimentIds().contains(candidate.getId()))
+                        .orElseThrow(() -> new ResourceNotFoundException("Accompagnement", accompanimentId));
+                unitPrice = unitPrice.add(accompaniment.getExtraPrice());
+            }
             OrderItem item = new OrderItem(UUID.randomUUID(), dish.getId(), request.quantity(), unitPrice,
                     cleanText(request.notes()));
             item.setOptionIds(new ArrayList<>(optionIds));
+            item.setAccompanimentIds(new ArrayList<>(accompanimentIds));
             items.add(item);
         }
         return items;

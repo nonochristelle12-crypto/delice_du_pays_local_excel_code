@@ -27,7 +27,8 @@ public final class OrderItemMapper {
         return new OrderItemResponse(
                 item.getId(),
                 item.getDishId(),
-                item.getOptionIds(),    // Options choisies (nouveau champ)
+                item.getOptionIds(),    // Anciennes options choisies (commandes historiques)
+                item.getAccompanimentIds(), // Accompagnements partagés choisis
                 item.getQuantity(),
                 item.getUnitPrice(),
                 item.getNotes(),

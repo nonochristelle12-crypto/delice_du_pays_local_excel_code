@@ -287,57 +287,9 @@
   white-space: nowrap;
 }
 
-/* ---------- Code PIN ---------- */
+/* ---------- Message d'erreur ---------- */
 
-.connexion-pin {
-  margin-top: 18px;
-  text-align: center;
-}
-
-.connexion-pin__label {
-  color: var(--gold-deep);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.connexion-pin__dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  min-height: 34px;
-  padding: 8px 0 4px;
-}
-
-.connexion-pin__dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--surface-muted);
-  box-shadow: inset 0 0 0 1px rgba(232, 216, 176, 0.9);
-  transition:
-    background 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.15s ease;
-}
-
-.connexion-pin__dot.is-filled {
-  background: var(--gold);
-  box-shadow: 0 0 0 2px rgba(201, 160, 67, 0.18);
-  transform: scale(1.15);
-}
-
-.connexion-pin__dots.is-error {
-  animation: connexion-shake 0.32s ease;
-}
-
-.connexion-pin__dots.is-error .connexion-pin__dot {
-  background: rgba(155, 34, 38, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(155, 34, 38, 0.32);
-}
-
-.connexion-pin__message {
+.connexion-message {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -345,66 +297,10 @@
   padding: 0 8px;
 }
 
-.connexion-pin__erreur {
+.connexion-erreur {
   color: var(--crimson);
   font-size: 10.5px;
   line-height: 1.4;
-}
-
-/* ---------- Pavé numérique ---------- */
-
-.connexion-keypad {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
-  margin-top: 2px;
-}
-
-.connexion-touche {
-  display: grid;
-  height: 54px;
-  border: 1px solid rgba(232, 216, 176, 0.55);
-  border-radius: 13px;
-  background: var(--surface-card);
-  color: var(--ink);
-  font-family: var(--font-title);
-  font-size: 21px;
-  font-weight: 600;
-  line-height: 1;
-  box-shadow: var(--shadow-soft);
-  cursor: pointer;
-  place-items: center;
-  user-select: none;
-  transition:
-    background 0.15s ease,
-    transform 0.12s ease,
-    box-shadow 0.15s ease;
-}
-
-.connexion-touche:active {
-  background: var(--champagne);
-  transform: scale(0.96);
-}
-
-.connexion-touche--effacer {
-  border-color: transparent;
-  background: var(--surface-warm);
-  color: var(--ink-muted);
-}
-
-.connexion-touche--effacer .material-symbols-outlined {
-  font-size: 23px;
-}
-
-.connexion-touche--valider {
-  border-color: var(--gold-dark);
-  background: linear-gradient(100deg, #d8b84f 0%, #c9a043 55%, #a37f2c 100%);
-  color: var(--ink);
-  box-shadow: var(--shadow-gold);
-}
-
-.connexion-touche--valider .material-symbols-outlined {
-  font-size: 23px;
 }
 
 /* ---------- Formulaire email / mot de passe ---------- */
@@ -611,19 +507,6 @@
   }
 }
 
-@keyframes connexion-shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-5px);
-  }
-  75% {
-    transform: translateX(5px);
-  }
-}
-
 @keyframes connexion-pulse {
   0% {
     opacity: 0.8;
@@ -675,10 +558,6 @@
     font-size: 24px;
   }
 
-  .connexion-touche {
-    height: 50px;
-  }
-
   .connexion-profil {
     padding: 9px 4px 8px;
   }
@@ -717,14 +596,6 @@
 
   .connexion-section {
     margin-top: 14px;
-  }
-
-  .connexion-pin {
-    margin-top: 12px;
-  }
-
-  .connexion-touche {
-    height: 48px;
   }
 
   .connexion-footer {

@@ -16,10 +16,10 @@ public record MenuResponse(
     ) {
     }
 
-    /** Un plat avec ses options publiées. */
+    /** Un plat avec ses accompagnements publiés et disponibles. */
     public record MenuDish(
-            DishResponse dish,                  // Le plat
-            List<DishOptionResponse> options    // Ses options publiées
+            DishResponse dish,                          // Le plat
+            List<AccompanimentResponse> accompaniments  // Ses accompagnements partagés publiés et disponibles (DDP-67)
     ) {
     }
 }

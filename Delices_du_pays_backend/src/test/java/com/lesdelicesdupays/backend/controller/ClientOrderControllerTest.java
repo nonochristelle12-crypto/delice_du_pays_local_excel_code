@@ -123,7 +123,7 @@ class ClientOrderControllerTest {
 
     private static OrderResponse order(UUID orderId, UUID dishId) {
         return new OrderResponse(orderId, UUID.randomUUID(), 4, UUID.randomUUID(), OrderStatus.PENDING,
-                null, List.of(new OrderItemResponse(UUID.randomUUID(), dishId, List.of(), 2,
+                null, List.of(new OrderItemResponse(UUID.randomUUID(), dishId, List.of(), List.of(), 2,
                         new BigDecimal("5000"), null, false, null)),
                 null, null, new BigDecimal("10000"), Instant.now(), Instant.now());
     }
