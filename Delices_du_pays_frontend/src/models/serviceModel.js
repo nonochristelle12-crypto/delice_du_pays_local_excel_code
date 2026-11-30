@@ -1,12 +1,16 @@
 /**
- * Modèle « service » — données simulées du service en salle.
- * Aucun backend : le plan de salle, les appels, les commandes et les
- * encaissements sont locaux. Les tables référencées viennent de `tableModel`
- * et les visuels des plats de `platModel` pour rester cohérents.
+ * Modèle « service » — espace serveur branché sur l'API réelle.
+ *
+ * Les appels serveur viennent de `GET /api/staff/calls`, le plan de salle des
+ * sessions réelles (`GET /api/staff/sessions`) et des commandes réelles
+ * (`GET /api/staff/orders`). Ce module ne garde aucune donnée de service en dur :
+ * il expose les constantes d'interface et les adaptateurs qui traduisent les
+ * DTO du backend (`OrderResponse`, `ClientSessionResponse`, `ServerCallResponse`)
+ * vers les formes attendues par les vues.
  */
 
-import { getPlatById } from './platModel';
-import { getTableByNumero } from './tableModel';
+import { get, patch, post, put } from './apiClient';
+import { getTableByNumero, normaliserNumeroTable } from './tableModel';
 
 export const ONGLETS_SERVICE = Object.freeze([
   Object.freeze({
@@ -39,311 +43,39 @@ export const STATUTS_SERVICE = Object.freeze({
   SEREIN: 'serein',
 });
 
-/**
- * Priorités immédiates affichées sur le plan de salle.
- * Les montants et les détails sont des données de démonstration.
- */
-const PRIORITES_SERVICE = Object.freeze([
-  Object.freeze({
-    numero: '08',
-    convives: 4,
-    total: 31500,
-    statut: STATUTS_SERVICE.A_VERIFIER,
-    badge: 'Prête en passe',
-    detail: '1 Ndolé Royal, 1 Poulet DG, 1 Foléré',
+/** Correspondance statut backend (`OrderStatus`) → statut d'affichage service. */
+export const STATUTS_COMMANDE_SERVICE = Object.freeze({
+  PENDING: 'a_valider',
+  SENT_TO_KITCHEN: 'envoyee',
+  PREPARING: 'envoyee',
+  COMPLETED: 'servie',
+  REJECTED: 'refusee',
+  CANCELLED: 'annulee',
+});
+
+/** Gabarit d'affichage d'une priorité de salle selon son statut. */
+const PRIORITE_PAR_STATUT = Object.freeze({
+  [STATUTS_SERVICE.A_VERIFIER]: Object.freeze({
+    badge: 'À vérifier',
     icone: 'restaurant',
     action: 'Vérifier',
   }),
-  Object.freeze({
-    numero: '04',
-    convives: 2,
-    total: 20000,
-    statut: STATUTS_SERVICE.A_VERIFIER,
-    badge: 'Nouvelle commande',
-    detail: '1 Bar Braisé, 1 Foléré',
-    icone: 'restaurant',
-    action: 'Vérifier',
+  [STATUTS_SERVICE.EN_CUISINE]: Object.freeze({
+    badge: 'En cuisine',
+    icone: 'soup_kitchen',
+    action: null,
   }),
-  Object.freeze({
-    numero: '12',
-    convives: 2,
-    total: 48000,
-    statut: STATUTS_SERVICE.A_ENCAISSER,
+  [STATUTS_SERVICE.A_ENCAISSER]: Object.freeze({
     badge: 'Note demandée',
-    detail: 'Règlement direct Mobile / Carte',
     icone: 'credit_card',
     action: 'Encaisser',
   }),
-  Object.freeze({
-    numero: '02',
-    convives: 3,
-    total: 22500,
-    statut: STATUTS_SERVICE.A_ENCAISSER,
-    badge: 'Note demandée',
-    detail: 'Règlement direct Mobile / Carte',
-    icone: 'credit_card',
-    action: 'Encaisser',
+  [STATUTS_SERVICE.SEREIN]: Object.freeze({
+    badge: 'Service en cours',
+    icone: 'check_circle',
+    action: null,
   }),
-]);
-
-/**
- * Appels du service, du plus ancien au plus récent.
- * `minutes` sert au tri et au code couleur, `temps` à l'affichage.
- */
-const APPELS_SERVICE = Object.freeze([
-  Object.freeze({
-    id: 'appel-04',
-    numero: '04',
-    titre: 'Appel serveur',
-    message: "Demande d'eau & condiments",
-    minutes: 4,
-    temps: '4 min',
-    urgence: 'urgent',
-  }),
-  Object.freeze({
-    id: 'appel-12',
-    numero: '12',
-    titre: 'Appel serveur',
-    message: "Demande de carafe d'eau fraîche",
-    minutes: 2,
-    temps: '2 min',
-    urgence: 'modere',
-  }),
-  Object.freeze({
-    id: 'appel-02',
-    numero: '02',
-    titre: 'Appel serveur',
-    message: 'Demande de desserts',
-    minutes: 0,
-    temps: '< 1 min',
-    urgence: 'recent',
-  }),
-]);
-
-/**
- * Commandes du service.
- * - Tables 08 et 04 : commandes à vérifier avant transmission en cuisine.
- * - Tables 12 et 02 : commandes servies, additions à encaisser.
- */
-const COMMANDES_SERVICE = Object.freeze([
-  Object.freeze({
-    id: 'CMD-0842',
-    numero: '08',
-    convives: 4,
-    arrivee: 'il y a 8 min',
-    transmiseA: '19:42',
-    note: 'Piment bien dosé svp',
-    statut: 'a_valider',
-    articles: Object.freeze([
-      Object.freeze({
-        id: 'ndole',
-        platId: 'ndole',
-        nom: 'Ndolé Royal Crevettes',
-        quantite: 1,
-        prix: 14500,
-        detail: 'Accompagnement : Plantain mûr',
-        remplacement: null,
-      }),
-      Object.freeze({
-        id: 'dg',
-        platId: 'dg',
-        nom: 'Poulet DG Festif',
-        quantite: 1,
-        prix: 13000,
-        detail: 'Piment séparé • Cuisson dorée',
-        remplacement: null,
-      }),
-      Object.freeze({
-        id: 'folere',
-        platId: 'folere',
-        nom: 'Jus de Foléré Prestige',
-        quantite: 1,
-        prix: 4000,
-        detail: "Infusion d'hibiscus frais, menthe & clou de girofle",
-        remplacement: null,
-      }),
-    ]),
-  }),
-  Object.freeze({
-    id: 'CMD-0843',
-    numero: '08',
-    convives: 4,
-    arrivee: 'il y a 6 min',
-    transmiseA: '19:44',
-    note: 'Sans piment, merci',
-    statut: 'a_valider',
-    articles: Object.freeze([
-      Object.freeze({
-        id: 'bar',
-        platId: 'bar',
-        nom: 'Bar Braisé & Bâtons de Manioc',
-        quantite: 1,
-        prix: 16000,
-        detail: 'Braise au bois de mangrove',
-        remplacement: null,
-      }),
-      Object.freeze({
-        id: 'folere',
-        platId: 'folere',
-        nom: 'Jus de Foléré Prestige',
-        quantite: 1,
-        prix: 4000,
-        detail: "Infusion d'hibiscus frais, menthe & clou de girofle",
-        remplacement: null,
-      }),
-    ]),
-  }),
-  Object.freeze({
-    id: 'CMD-0847',
-    numero: '04',
-    convives: 2,
-    arrivee: 'il y a 3 min',
-    transmiseA: '19:47',
-    note: 'Sans piment, merci',
-    statut: 'a_valider',
-    articles: Object.freeze([
-      Object.freeze({
-        id: 'bar',
-        platId: 'bar',
-        nom: 'Bar Braisé & Bâtons de Manioc',
-        quantite: 1,
-        prix: 16000,
-        detail: 'Braise au bois de mangrove',
-        remplacement: null,
-      }),
-      Object.freeze({
-        id: 'folere',
-        platId: 'folere',
-        nom: 'Jus de Foléré Prestige',
-        quantite: 1,
-        prix: 4000,
-        detail: "Infusion d'hibiscus frais, menthe & clou de girofle",
-        remplacement: null,
-      }),
-    ]),
-  }),
-  Object.freeze({
-    id: 'CMD-0817',
-    numero: '12',
-    convives: 2,
-    arrivee: 'il y a 42 min',
-    transmiseA: '18:55',
-    note: '',
-    statut: 'servie',
-    articles: Object.freeze([
-      Object.freeze({
-        id: 'bar',
-        platId: 'bar',
-        nom: 'Bar Braisé & Bâtons de Manioc',
-        quantite: 2,
-        prix: 16000,
-        detail: 'Braise au bois de mangrove',
-        remplacement: null,
-      }),
-      Object.freeze({
-        id: 'folere',
-        platId: 'folere',
-        nom: 'Jus de Foléré Prestige',
-        quantite: 4,
-        prix: 4000,
-        detail: "Infusion d'hibiscus frais, menthe & clou de girofle",
-        remplacement: null,
-      }),
-    ]),
-  }),
-  Object.freeze({
-    id: 'CMD-0839',
-    numero: '02',
-    convives: 3,
-    arrivee: 'il y a 55 min',
-    transmiseA: '18:40',
-    note: '',
-    statut: 'servie',
-    articles: Object.freeze([
-      Object.freeze({
-        id: 'koki',
-        platId: 'koki',
-        nom: 'Koki Onctueux du Noun',
-        quantite: 1,
-        prix: 9500,
-        detail: 'Papillote de bananier • Manioc doux',
-        remplacement: null,
-      }),
-      Object.freeze({
-        id: 'dg',
-        platId: 'dg',
-        nom: 'Poulet DG Festif',
-        quantite: 1,
-        prix: 13000,
-        detail: 'Piment séparé • Cuisson dorée',
-        remplacement: null,
-      }),
-    ]),
-  }),
-  Object.freeze({
-    id: 'CMD-0818',
-    numero: '12',
-    convives: 2,
-    arrivee: 'il y a 38 min',
-    transmiseA: '18:50',
-    note: 'Addition séparée',
-    statut: 'servie',
-    articles: Object.freeze([
-      Object.freeze({
-        id: 'ndole',
-        platId: 'ndole',
-        nom: 'Ndolé Royal Crevettes',
-        quantite: 1,
-        prix: 14500,
-        detail: 'Accompagnement : Plantain mûr',
-        remplacement: null,
-      }),
-      Object.freeze({
-        id: 'folere',
-        platId: 'folere',
-        nom: 'Jus de Foléré Prestige',
-        quantite: 1,
-        prix: 4000,
-        detail: "Infusion d'hibiscus frais, menthe & clou de girofle",
-        remplacement: null,
-      }),
-    ]),
-  }),
-]);
-
-/**
- * Additions à encaisser, une par addition (même sur une même table).
- * Chaque encaissement référence les commandes qu'il couvre.
- */
-export const ENCAISSEMENTS_SERVICE = Object.freeze([
-  Object.freeze({
-    id: 'ADD-0817',
-    numero: '12',
-    convives: 2,
-    total: 48000,
-    statut: 'a_encaisser',
-    detail: 'Note Table 12 — Banquette Royale',
-    commandes: ['CMD-0817'],
-  }),
-  Object.freeze({
-    id: 'ADD-0818',
-    numero: '12',
-    convives: 2,
-    total: 20000,
-    statut: 'a_encaisser',
-    detail: 'Note Table 12 — Addition supplémentaire',
-    commandes: ['CMD-0818'],
-  }),
-  Object.freeze({
-    id: 'ADD-0839',
-    numero: '02',
-    convives: 3,
-    total: 22500,
-    statut: 'a_encaisser',
-    detail: 'Note Table 02 — Terrasse',
-    commandes: ['CMD-0839'],
-  }),
-]);
+});
 
 /** Motifs proposés lors du refus d'une commande. */
 export const MOTIFS_REFUS = Object.freeze([
@@ -392,17 +124,81 @@ export const MOYENS_PAIEMENT = Object.freeze([
   }),
 ]);
 
-/**
- * Synthèse du service. Les valeurs de base sont fixes pour la démonstration ;
- * les compteurs « en cuisine » et « à encaisser » suivent les priorités.
- */
-const SYNTHESE_BASE = Object.freeze({
-  actives: 6,
-  enCuisine: 2,
-});
-
 export const CITATION_SERVICE =
   '« Le raffinement réside dans la précision du geste discret. »';
+
+// ---------- API du personnel (serveur) ----------
+
+/** Sessions client actives, éventuellement filtrées par table. */
+export function listerSessionsStaffApi(token, { tableId, ...options } = {}) {
+  const query = tableId ? `?tableId=${encodeURIComponent(tableId)}` : '';
+  return get(`/api/staff/sessions${query}`, { ...options, token });
+}
+
+/** Commandes visibles par le rôle, éventuellement filtrées par statut backend. */
+export function listerCommandesStaffApi(token, { statut, ...options } = {}) {
+  const query = statut ? `?status=${encodeURIComponent(statut)}` : '';
+  return get(`/api/staff/orders${query}`, { ...options, token });
+}
+
+/** Vrai si au moins un client a une session active sur la table de la commande. */
+export function verifierPresenceCommandeApi(id, token, options = {}) {
+  return get(`/api/staff/orders/${encodeURIComponent(id)}/presence`, {
+    ...options,
+    token,
+  });
+}
+
+/** Transition de statut d'une commande (envoi cuisine, refus). */
+export function changerStatutCommandeApi(id, { statut, motif }, token) {
+  return patch(
+    `/api/staff/orders/${encodeURIComponent(id)}/status`,
+    { status: statut, reason: motif ?? null },
+    { token },
+  );
+}
+
+/** Modification des lignes d'une commande (ajustement serveur). */
+export function modifierCommandeApi(id, corps, token) {
+  return put(`/api/staff/orders/${encodeURIComponent(id)}`, corps, { token });
+}
+
+/** Valide le paiement d'une session : la table est libérée (CLOSED). */
+export function validerPaiementSessionApi(id, token) {
+  return post(
+    `/api/staff/sessions/${encodeURIComponent(id)}/payment`,
+    undefined,
+    { token },
+  );
+}
+
+/** Réinitialise manuellement une session (fermeture sans paiement). */
+export function reinitialiserSessionApi(id, token) {
+  return post(
+    `/api/staff/sessions/${encodeURIComponent(id)}/reset`,
+    undefined,
+    { token },
+  );
+}
+
+// ---------- Données de référence (résolution des libellés) ----------
+
+/** Tables actives (publiques) : permet de passer d'un `tableId` à un numéro. */
+export function listerTablesPubliquesApi(options = {}) {
+  return get('/api/public/tables', options);
+}
+
+/** Catalogue staff complet : sert à résoudre le nom des plats commandés. */
+export function listerPlatsStaffApi(token, options = {}) {
+  return get('/api/staff/menu/dishes', { ...options, token });
+}
+
+/** Accompagnements partagés : sert à résoudre le détail d'une ligne. */
+export function listerAccompagnementsStaffApi(token, options = {}) {
+  return get('/api/staff/menu/accompaniments', { ...options, token });
+}
+
+// ---------- Adaptateurs DTO → vue ----------
 
 export function calculerTotalCommande(articles = []) {
   return articles.reduce(
@@ -415,28 +211,223 @@ export function compterArticlesCommande(articles = []) {
   return articles.reduce((total, article) => total + article.quantite, 0);
 }
 
-export function getPrioritesService() {
-  return PRIORITES_SERVICE.map((priorite) => {
-    const table = getTableByNumero(priorite.numero);
+function numeroDepuisValeur(valeur) {
+  return normaliserNumeroTable(valeur) ?? String(valeur ?? '');
+}
 
-    return {
-      ...priorite,
-      nom: table?.nom ?? 'Table',
-      serveur: table?.serveur ?? '',
-    };
+function formaterHeure(valeur) {
+  const date = new Date(valeur ?? '');
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleTimeString('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }
 
-export function getAppelsService() {
-  return APPELS_SERVICE.map((appel) => {
-    const table = getTableByNumero(appel.numero);
+function formaterTempsRelatif(valeur, maintenant = Date.now()) {
+  const date = Date.parse(valeur ?? '');
+  if (!Number.isFinite(date)) return '—';
 
-    return {
-      ...appel,
-      nom: table?.nom ?? 'Table',
-      serveur: table?.serveur ?? '',
-    };
-  });
+  const minutes = Math.max(0, Math.floor((maintenant - date) / 60000));
+  if (minutes < 1) return "à l'instant";
+  if (minutes < 60) return `il y a ${minutes} min`;
+
+  return `il y a ${Math.floor(minutes / 60)} h`;
+}
+
+function detailArticle(item, accompagnementsParId) {
+  const noms = (item?.accompanimentIds ?? [])
+    .map((id) => accompagnementsParId?.get(String(id))?.name)
+    .filter(Boolean);
+
+  if (noms.length) return `Accompagnement : ${noms.join(', ')}`;
+  return item?.notes ? item.notes : '';
+}
+
+/**
+ * Convertit un `OrderResponse` en commande de service.
+ * `platsParId` et `accompagnementsParId` sont des `Map` d'identifiants vers les
+ * entités staff, utilisées pour retrouver le nom du plat et le détail des garnitures.
+ */
+export function adapterCommandeApi(
+  commande,
+  { platsParId, accompagnementsParId, maintenant = Date.now() } = {},
+) {
+  if (!commande) return null;
+
+  const numero = numeroDepuisValeur(commande.tableNumber);
+  const table = getTableByNumero(numero);
+  const articles = (commande.items ?? [])
+    .filter((item) => !item.cancelled)
+    .map((item) => {
+      const plat = platsParId?.get(String(item.dishId));
+
+      return {
+        id: String(item.id ?? ''),
+        platId: String(item.dishId ?? ''),
+        nom: plat?.name ?? 'Plat',
+        quantite: item.quantity ?? 1,
+        prix: Number(item.unitPrice ?? 0),
+        detail: detailArticle(item, accompagnementsParId),
+        remplacement: null,
+        image: plat?.imageUrl ?? null,
+        optionIds: (item.optionIds ?? []).map(String),
+        accompanimentIds: (item.accompanimentIds ?? []).map(String),
+        notes: item.notes ?? '',
+      };
+    });
+
+  return {
+    id: String(commande.id ?? ''),
+    numero,
+    table,
+    convives: table?.capacite ?? 2,
+    arrivee: formaterTempsRelatif(commande.createdAt, maintenant),
+    transmiseA: formaterHeure(commande.updatedAt ?? commande.createdAt),
+    note: commande.notes ?? '',
+    statut: STATUTS_COMMANDE_SERVICE[commande.status] ?? 'a_valider',
+    statutApi: commande.status,
+    motifRefus: commande.rejectionReason ?? '',
+    articles,
+    total: Number(commande.total ?? calculerTotalCommande(articles)),
+    nbArticles: compterArticlesCommande(articles),
+    sessionId: commande.sessionId ? String(commande.sessionId) : null,
+    createdAt: commande.createdAt ?? null,
+  };
+}
+
+function statutPriorite(commandes) {
+  if (commandes.some((commande) => commande.statutApi === 'PENDING')) {
+    return STATUTS_SERVICE.A_VERIFIER;
+  }
+  if (
+    commandes.some(
+      (commande) =>
+        commande.statutApi === 'SENT_TO_KITCHEN' ||
+        commande.statutApi === 'PREPARING',
+    )
+  ) {
+    return STATUTS_SERVICE.EN_CUISINE;
+  }
+  if (commandes.some((commande) => commande.statutApi === 'COMPLETED')) {
+    return STATUTS_SERVICE.A_ENCAISSER;
+  }
+  return STATUTS_SERVICE.SEREIN;
+}
+
+function detailPriorite(articles, total) {
+  if (!articles.length) return 'Aucun article';
+
+  const extrait = articles
+    .slice(0, 3)
+    .map((article) => `${article.quantite} ${article.nom}`)
+    .join(', ');
+  const reste = articles.length > 3 ? ` +${articles.length - 3}` : '';
+
+  return `${extrait}${reste} · ${total.toLocaleString('fr-FR')} F`;
+}
+
+/** Regroupe les commandes par table pour construire les priorités de salle. */
+export function construirePriorites(commandes = []) {
+  const parNumero = new Map();
+
+  for (const commande of commandes) {
+    if (!commande?.numero || commande.statut === 'annulee') continue;
+    const liste = parNumero.get(commande.numero) ?? [];
+    liste.push(commande);
+    parNumero.set(commande.numero, liste);
+  }
+
+  return [...parNumero.entries()]
+    .sort(([a], [b]) => String(a).localeCompare(String(b)))
+    .map(([numero, liste]) => {
+      const statut = statutPriorite(liste);
+      const gabarit = PRIORITE_PAR_STATUT[statut];
+      const table = getTableByNumero(numero);
+      const articles = liste.flatMap((commande) => commande.articles);
+      const total = liste.reduce(
+        (somme, commande) => somme + (Number(commande.total) || 0),
+        0,
+      );
+
+      return {
+        numero,
+        nom: table?.nom ?? 'Table',
+        serveur: table?.serveur ?? '',
+        convives: table?.capacite ?? 2,
+        total,
+        statut,
+        badge: gabarit.badge,
+        detail: detailPriorite(articles, total),
+        icone: gabarit.icone,
+        action: gabarit.action,
+      };
+    });
+}
+
+/**
+ * Construit les additions à encaisser à partir des sessions actives.
+ * `tablesParId` est une `Map` tableId → numéro lisible (via `/api/public/tables`).
+ */
+export function construireEncaissements({
+  sessions = [],
+  commandes = [],
+  tablesParId,
+} = {}) {
+  return sessions
+    .filter((session) => session?.status === 'ACTIVE')
+    .map((session) => {
+      const id = String(session.id ?? '');
+      const commandesSession = commandes.filter(
+        (commande) => commande.sessionId === id,
+      );
+      const numero = numeroDepuisValeur(
+        tablesParId?.get(String(session.tableId)),
+      );
+      const table = getTableByNumero(numero);
+      const total = commandesSession.reduce(
+        (somme, commande) => somme + (Number(commande.total) || 0),
+        0,
+      );
+
+      return {
+        id,
+        numero,
+        nom: table?.nom ?? 'Table',
+        convives: table?.capacite ?? 2,
+        total,
+        note: `#2026-${numero}`,
+        statut: 'a_encaisser',
+        detail: `${commandesSession.length} commande${
+          commandesSession.length > 1 ? 's' : ''
+        } · Table ${numero}`,
+        commandes: commandesSession.map((commande) => commande.id),
+      };
+    })
+    .filter(
+      (encaissement) => encaissement.numero && encaissement.commandes.length > 0,
+    )
+    .sort((a, b) => String(a.numero).localeCompare(String(b.numero)));
+}
+
+/** Agrège les articles d'une addition pour l'affichage de son détail. */
+export function commandeDepuisEncaissement(encaissement, commandes = []) {
+  if (!encaissement) return null;
+
+  const articles = commandes
+    .filter((commande) => encaissement.commandes?.includes(commande.id))
+    .flatMap((commande) => commande.articles);
+
+  return {
+    id: encaissement.id,
+    numero: encaissement.numero,
+    convives: encaissement.convives,
+    articles,
+    note: encaissement.note,
+    statut: 'servie',
+    total: Number(encaissement.total) || calculerTotalCommande(articles),
+    nbArticles: compterArticlesCommande(articles),
+  };
 }
 
 /**
@@ -446,10 +437,7 @@ export function getAppelsService() {
  * juste entre deux rafraîchissements.
  */
 export function adapterAppelApi(appel, maintenant = Date.now()) {
-  const numero =
-    appel?.tableNumber == null
-      ? ''
-      : String(appel.tableNumber).padStart(2, '0');
+  const numero = numeroDepuisValeur(appel?.tableNumber);
   const table = numero ? getTableByNumero(numero) : null;
   const appeleLe = Date.parse(appel?.calledAt ?? '');
   const minutes = Number.isFinite(appeleLe)
@@ -479,109 +467,6 @@ function formaterTempsAppel(minutes) {
   return `${Math.floor(heures / 24)} j`;
 }
 
-export function getCommandeService(numero = '08') {
-  const commande = COMMANDES_SERVICE.find(
-    (element) => element.numero === numero,
-  );
-  if (!commande) return null;
-
-  const table = getTableByNumero(numero);
-  const articles = commande.articles.map((article) => ({
-    ...article,
-    image: getPlatById(article.platId)?.image ?? null,
-  }));
-
-  return {
-    ...commande,
-    table,
-    articles,
-    total: calculerTotalCommande(articles),
-    nbArticles: compterArticlesCommande(articles),
-  };
-}
-
-export function getCommandeById(id) {
-  const commande = COMMANDES_SERVICE.find((element) => element.id === id);
-  if (!commande) return null;
-
-  const table = getTableByNumero(commande.numero);
-  const articles = commande.articles.map((article) => ({
-    ...article,
-    image: getPlatById(article.platId)?.image ?? null,
-  }));
-
-  return {
-    ...commande,
-    table,
-    articles,
-    total: calculerTotalCommande(articles),
-    nbArticles: compterArticlesCommande(articles),
-  };
-}
-
-export function getCommandesService() {
-  return COMMANDES_SERVICE.map((commande) => {
-    const table = getTableByNumero(commande.numero);
-    const articles = commande.articles.map((article) => ({
-      ...article,
-      image: getPlatById(article.platId)?.image ?? null,
-    }));
-
-    return {
-      ...commande,
-      table,
-      articles,
-      total: calculerTotalCommande(articles),
-      nbArticles: compterArticlesCommande(articles),
-    };
-  });
-}
-
-export function getEncaissementService(
-  id,
-  encaissements = ENCAISSEMENTS_SERVICE,
-) {
-  if (!id) return null;
-
-  const encaissement = encaissements.find((element) => element.id === id);
-  if (!encaissement) return null;
-
-  const table = getTableByNumero(encaissement.numero);
-
-  return {
-    id,
-    numero: encaissement.numero,
-    nom: table?.nom ?? 'Table',
-    convives: encaissement.convives,
-    total: encaissement.total,
-    note: `#2026-${encaissement.numero}`,
-    statut: encaissement.statut,
-    detail: encaissement.detail,
-    commandes: encaissement.commandes,
-  };
-}
-
-export function getEncaissementsService(
-  encaissements = ENCAISSEMENTS_SERVICE,
-) {
-  return encaissements
-    .filter((encaissement) => encaissement.statut === 'a_encaisser')
-    .map((encaissement) =>
-      getEncaissementService(encaissement.id, encaissements),
-    )
-    .filter(Boolean);
-}
-
-export function getTableEncaissementParDefaut(
-  encaissements = ENCAISSEMENTS_SERVICE,
-) {
-  return (
-    encaissements.find(
-      (encaissement) => encaissement.statut === 'a_encaisser',
-    )?.numero ?? null
-  );
-}
-
 /**
  * Montants de coupure proposés au serveur pour le rendu de monnaie :
  * le montant exact, puis les arrondis supérieurs utiles.
@@ -600,20 +485,18 @@ export function getMotifRefusById(id) {
   return MOTIFS_REFUS.find((motif) => motif.id === id) ?? null;
 }
 
+/** Synthèse du service : tables actives, en cuisine, à encaisser et appels. */
 export function getSyntheseService(
   appels = [],
-  priorites = PRIORITES_SERVICE,
+  priorites = [],
+  encaissements = [],
 ) {
-  const enCuisineSupplement = priorites.filter(
-    (priorite) => priorite.statut === STATUTS_SERVICE.EN_CUISINE,
-  ).length;
-
   return {
-    actives: SYNTHESE_BASE.actives,
-    enCuisine: SYNTHESE_BASE.enCuisine + enCuisineSupplement,
-    aEncaisser: priorites.filter(
-      (priorite) => priorite.statut === STATUTS_SERVICE.A_ENCAISSER,
+    actives: priorites.length,
+    enCuisine: priorites.filter(
+      (priorite) => priorite.statut === STATUTS_SERVICE.EN_CUISINE,
     ).length,
+    aEncaisser: encaissements.length,
     appels: appels.length,
   };
 }

@@ -121,3 +121,11 @@ export function post(chemin, corps, options = {}) {
 export function patch(chemin, corps, options = {}) {
   return requeteApi(chemin, { ...options, methode: 'PATCH', corps });
 }
+
+export function put(chemin, corps, options = {}) {
+  return requeteApi(chemin, { ...options, methode: 'PUT', corps });
+}
+
+export function supprimer(chemin, options = {}) {
+  return requeteApi(chemin, { ...options, methode: 'DELETE' });
+}
