@@ -1,104 +1,125 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CITATION_SERVICE,
   MOTIFS_REFUS,
   MOYENS_PAIEMENT,
   ONGLETS_SERVICE,
-  STATUTS_SERVICE,
   adapterAppelApi,
-  calculerTotalCommande,
-  compterArticlesCommande,
-  getCommandesService,
-  getEncaissementService,
-  getEncaissementsService,
+  adapterCommandeApi,
+  changerStatutCommandeApi,
+  commandeDepuisEncaissement,
+  construireEncaissements,
+  construirePriorites,
   getMontantsRapides,
   getMotifRefusById,
-  getPrioritesService,
   getSyntheseService,
+  listerAccompagnementsStaffApi,
+  listerCommandesStaffApi,
+  listerPlatsStaffApi,
+  listerSessionsStaffApi,
+  listerTablesPubliquesApi,
+  modifierCommandeApi,
+  verifierPresenceCommandeApi,
 } from '../models/serviceModel';
 import {
   acquitterAppelStaffApi,
   listerAppelsStaffApi,
 } from '../models/appelModel';
 
-function avecTotaux(commande) {
-  if (!commande) return null;
-
-  return {
-    ...commande,
-    total: calculerTotalCommande(commande.articles),
-    nbArticles: compterArticlesCommande(commande.articles),
-  };
-}
-
 /**
- * Contrôleur de l'espace service : onglet actif, appels, commandes,
- * ajustements et encaissements. Aucun rendu ici.
+ * Contrôleur de l'espace service : onglet actif, appels, plan de salle,
+ * commandes, ajustements et encaissements. Aucun rendu ici.
  *
- * Les appels serveur sont réels : chargés depuis `GET /api/staff/calls` dès
- * qu'un serveur est connecté, puis rafraîchis toutes les 5 s. Plus besoin de
- * recharger la page pour voir un nouvel appel.
+ * Toutes les données viennent de l'API réelle : appels (`/api/staff/calls`),
+ * sessions (`/api/staff/sessions`), commandes (`/api/staff/orders`), catalogue
+ * (`/api/staff/menu/**`) et tables publiques (`/api/public/tables`). Le tout est
+ * rafraîchi toutes les 5 s tant qu'un serveur est connecté ; aucune donnée de
+ * service en dur ne subsiste.
  */
 export function useServiceController({ afficherToast, sessionPersonnel }) {
   const [ongletService, setOngletService] = useState('plan');
   const [sousEcranService, setSousEcranService] = useState(null);
   const [appels, setAppels] = useState([]);
-  const [priorites, setPriorites] = useState(() => getPrioritesService());
-  const [commandes, setCommandes] = useState(() => getCommandesService());
-  const [commandeActiveId, setCommandeActiveId] = useState(
-    () =>
-      commandes.find((commande) => commande.statut === 'a_valider')?.id ??
-      null,
-  );
-  const [presenceParCommande, setPresenceParCommande] = useState(() =>
-    Object.fromEntries(
-      commandes.map((commande) => [commande.id, true]),
-    ),
-  );
+  const [commandes, setCommandes] = useState([]);
+  const [sessionsActives, setSessionsActives] = useState([]);
+  const [tablesParId, setTablesParId] = useState(() => new Map());
+  const [commandeActiveId, setCommandeActiveId] = useState(null);
+  const [presenceParCommande, setPresenceParCommande] = useState({});
   const [modeAjustement, setModeAjustement] = useState('ajuster');
   const [motifRefus, setMotifRefus] = useState('');
   const [detailsRefus, setDetailsRefus] = useState('');
-  const [tablesEncaissement, setTablesEncaissement] = useState(() =>
-    getEncaissementsService(),
-  );
-  const [encaissementActifId, setEncaissementActifId] = useState(
-    () => tablesEncaissement[0]?.id ?? null,
-  );
+  const [encaissementActifId, setEncaissementActifId] = useState(null);
   const [moyenPaiement, setMoyenPaiement] = useState('especes');
   const [montantRecu, setMontantRecu] = useState('');
   const [detailEncaissement, setDetailEncaissement] = useState(false);
 
   const tokenPersonnel = sessionPersonnel?.token ?? '';
   const estServeur = sessionPersonnel?.role === 'serveur';
-  const chargementAppelsRef = useRef(false);
-  const erreurAppelsSignaleeRef = useRef(false);
+  const chargementRef = useRef(false);
+  const erreurSignaleeRef = useRef(false);
 
-  const chargerAppels = useCallback(
+  /** Charge la salle entière (appels, sessions, commandes, catalogue, tables). */
+  const chargerSalle = useCallback(
     async (signal) => {
-      if (!estServeur || !tokenPersonnel || chargementAppelsRef.current) {
-        return;
-      }
+      if (!estServeur || !tokenPersonnel || chargementRef.current) return;
 
-      chargementAppelsRef.current = true;
+      chargementRef.current = true;
       try {
-        const appelsApi = await listerAppelsStaffApi(tokenPersonnel, {
-          signal,
-        });
+        const [
+          appelsApi,
+          sessionsApi,
+          commandesApi,
+          platsApi,
+          accompagnementsApi,
+          tablesApi,
+        ] = await Promise.all([
+          listerAppelsStaffApi(tokenPersonnel, { signal }),
+          listerSessionsStaffApi(tokenPersonnel, { signal }),
+          listerCommandesStaffApi(tokenPersonnel, { signal }),
+          listerPlatsStaffApi(tokenPersonnel, { signal }),
+          listerAccompagnementsStaffApi(tokenPersonnel, { signal }),
+          listerTablesPubliquesApi({ signal }),
+        ]);
+
         const maintenant = Date.now();
+        const platsParId = new Map(
+          (platsApi ?? []).map((plat) => [String(plat.id), plat]),
+        );
+        const accompagnementsParId = new Map(
+          (accompagnementsApi ?? []).map((item) => [String(item.id), item]),
+        );
+
         setAppels(
           (appelsApi ?? []).map((appel) => adapterAppelApi(appel, maintenant)),
         );
-        erreurAppelsSignaleeRef.current = false;
+        setTablesParId(
+          new Map(
+            (tablesApi ?? []).map((table) => [String(table.id), table.number]),
+          ),
+        );
+        setSessionsActives(sessionsApi ?? []);
+        setCommandes(
+          (commandesApi ?? [])
+            .map((commande) =>
+              adapterCommandeApi(commande, {
+                platsParId,
+                accompagnementsParId,
+                maintenant,
+              }),
+            )
+            .filter(Boolean),
+        );
+        erreurSignaleeRef.current = false;
       } catch (erreur) {
         if (erreur?.name === 'AbortError') return;
-        if (!erreurAppelsSignaleeRef.current) {
-          erreurAppelsSignaleeRef.current = true;
+        if (!erreurSignaleeRef.current) {
+          erreurSignaleeRef.current = true;
           afficherToast(
-            erreur?.message ?? 'Impossible de charger les appels serveur.',
+            erreur?.message ?? "Impossible de charger l'espace service.",
           );
         }
       } finally {
-        chargementAppelsRef.current = false;
+        chargementRef.current = false;
       }
     },
     [afficherToast, estServeur, tokenPersonnel],
@@ -107,13 +128,16 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
   useEffect(() => {
     if (!estServeur || !tokenPersonnel) {
       setAppels([]);
+      setCommandes([]);
+      setSessionsActives([]);
+      setTablesParId(new Map());
       return undefined;
     }
 
     const controleur = new AbortController();
-    chargerAppels(controleur.signal);
+    chargerSalle(controleur.signal);
     const minuterie = window.setInterval(
-      () => chargerAppels(controleur.signal),
+      () => chargerSalle(controleur.signal),
       5000,
     );
 
@@ -121,41 +145,54 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
       window.clearInterval(minuterie);
       controleur.abort();
     };
-  }, [chargerAppels, estServeur, tokenPersonnel]);
+  }, [chargerSalle, estServeur, tokenPersonnel]);
 
-  const syntheseService = getSyntheseService(appels, priorites);
+  const priorites = useMemo(() => construirePriorites(commandes), [commandes]);
+  const tablesEncaissement = useMemo(
+    () =>
+      construireEncaissements({
+        sessions: sessionsActives,
+        commandes,
+        tablesParId,
+      }),
+    [commandes, sessionsActives, tablesParId],
+  );
+
+  // La commande ouverte reste celle de l'utilisateur ; à défaut, la première à valider.
+  useEffect(() => {
+    if (commandeActiveId && commandes.some((c) => c.id === commandeActiveId)) {
+      return;
+    }
+    setCommandeActiveId(
+      commandes.find((commande) => commande.statut === 'a_valider')?.id ?? null,
+    );
+  }, [commandeActiveId, commandes]);
+
+  // Même logique pour l'addition affichée à l'onglet Encaissements.
+  useEffect(() => {
+    if (tablesEncaissement.some((e) => e.id === encaissementActifId)) return;
+    setEncaissementActifId(tablesEncaissement[0]?.id ?? null);
+  }, [tablesEncaissement, encaissementActifId]);
+
+  const syntheseService = getSyntheseService(
+    appels,
+    priorites,
+    tablesEncaissement,
+  );
   const appelService = appels[0] ?? null;
-  const commandesAValider = commandes
-    .filter((commande) => commande.statut === 'a_valider')
-    .map(avecTotaux);
-  const commandeActive =
+  const commandesAValider = commandes.filter(
+    (commande) => commande.statut === 'a_valider',
+  );
+  const commandeService =
     commandes.find((commande) => commande.id === commandeActiveId) ?? null;
-  const commandeService = avecTotaux(commandeActive);
   const presenceConfirmee = commandeActiveId
-    ? presenceParCommande[commandeActiveId] ?? true
+    ? (presenceParCommande[commandeActiveId] ?? true)
     : true;
-  const encaissementActif =
-    tablesEncaissement.find(
-      (encaissement) => encaissement.id === encaissementActifId,
-    ) ?? null;
-  const encaissementService = encaissementActif
-    ? getEncaissementService(encaissementActif.id, tablesEncaissement)
-    : null;
-  const commandeEncaissement = avecTotaux(
-    encaissementActif
-      ? {
-          id: encaissementActif.id,
-          numero: encaissementActif.numero,
-          convives: encaissementActif.convives,
-          articles: commandes
-            .filter((commande) =>
-              encaissementActif.commandes?.includes(commande.id),
-            )
-            .flatMap((commande) => commande.articles),
-          note: `#2026-${encaissementActif.numero}`,
-          statut: 'servie',
-        }
-      : null,
+  const encaissementService =
+    tablesEncaissement.find((e) => e.id === encaissementActifId) ?? null;
+  const commandeEncaissement = commandeDepuisEncaissement(
+    encaissementService,
+    commandes,
   );
   const montantsRapides = encaissementService
     ? getMontantsRapides(encaissementService.total)
@@ -167,45 +204,13 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
     setDetailEncaissement(false);
   }
 
-  function prochaineCommandeAValider(idExclu) {
-    return (
-      commandes.find(
-        (element) =>
-          element.id !== idExclu && element.statut === 'a_valider',
-      ) ?? null
-    );
-  }
-
   function changerOngletService(id) {
     if (!ONGLETS_SERVICE.some((onglet) => onglet.id === id)) return;
 
     setOngletService(id);
     setSousEcranService(null);
 
-    if (id === 'commandes') {
-      const active = commandes.find(
-        (commande) => commande.id === commandeActiveId,
-      );
-
-      if (!active || active.statut !== 'a_valider') {
-        const premiere = commandes.find(
-          (commande) => commande.statut === 'a_valider',
-        );
-        setCommandeActiveId(premiere?.id ?? commandeActiveId);
-      }
-    }
-
-    if (id === 'encaissements') {
-      const cible =
-        tablesEncaissement.find(
-          (encaissement) => encaissement.id === encaissementActifId,
-        ) ??
-        tablesEncaissement[0] ??
-        null;
-
-      setEncaissementActifId(cible?.id ?? null);
-      reinitialiserPaiement();
-    }
+    if (id === 'encaissements') reinitialiserPaiement();
 
     window.scrollTo({ top: 0 });
   }
@@ -241,9 +246,7 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
         return;
       }
 
-      afficherToast(
-        erreur?.message ?? "L'appel n'a pas pu être acquitté.",
-      );
+      afficherToast(erreur?.message ?? "L'appel n'a pas pu être acquitté.");
     }
   }
 
@@ -295,16 +298,40 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
     window.scrollTo({ top: 0 });
   }
 
-  function basculerPresence() {
+  /**
+   * Confirme la présence des convives. La présence réelle est vérifiée côté
+   * serveur (`GET /api/staff/orders/{id}/presence`) : au moins une session doit
+   * être active sur la table.
+   */
+  async function basculerPresence() {
     if (!commandeActiveId) return;
+    const id = commandeActiveId;
 
-    setPresenceParCommande((courant) => ({
-      ...courant,
-      [commandeActiveId]: !(courant[commandeActiveId] ?? true),
-    }));
+    if (!estServeur || !tokenPersonnel) {
+      setPresenceParCommande((courant) => ({
+        ...courant,
+        [id]: !(courant[id] ?? true),
+      }));
+      return;
+    }
+
+    try {
+      const presente = await verifierPresenceCommandeApi(id, tokenPersonnel);
+      setPresenceParCommande((courant) => ({ ...courant, [id]: Boolean(presente) }));
+      afficherToast(
+        presente
+          ? 'Présence des convives confirmée.'
+          : 'Aucune session active sur cette table.',
+      );
+    } catch (erreur) {
+      afficherToast(
+        erreur?.message ?? 'Impossible de vérifier la présence des convives.',
+      );
+    }
   }
 
-  function envoyerEnCuisine() {
+  /** Transmet la commande ouverte à la cuisine (SERVER → SENT_TO_KITCHEN). */
+  async function envoyerEnCuisine() {
     if (!commandeService) return;
 
     if (!presenceConfirmee) {
@@ -319,44 +346,33 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
       return;
     }
 
-    const suivante = prochaineCommandeAValider(commandeService.id);
+    if (!estServeur || !tokenPersonnel) {
+      afficherToast('Connectez-vous en serveur pour transmettre une commande.');
+      return;
+    }
 
-    setCommandes((courant) =>
-      courant.map((commande) =>
-        commande.id === commandeService.id
-          ? { ...commande, statut: 'envoyee' }
-          : commande,
-      ),
-    );
-    setPriorites((courant) =>
-      courant.map((priorite) =>
-        priorite.numero === commandeService.numero
-          ? {
-              ...priorite,
-              statut: STATUTS_SERVICE.EN_CUISINE,
-              badge: 'En cuisine',
-              detail: 'Ticket transmis au chef',
-              icone: 'soup_kitchen',
-              action: null,
-            }
-          : priorite,
-      ),
-    );
-    afficherToast(
-      `Commande ${commandeService.id} — Table ${commandeService.numero} transmise au Chef.`,
-    );
-
-    if (suivante) {
-      setCommandeActiveId(suivante.id);
-      window.scrollTo({ top: 0 });
+    try {
+      await changerStatutCommandeApi(
+        commandeService.id,
+        { statut: 'SENT_TO_KITCHEN' },
+        tokenPersonnel,
+      );
+      afficherToast(
+        `Commande ${commandeService.id} — Table ${commandeService.numero} transmise au Chef.`,
+      );
+      await chargerSalle();
+    } catch (erreur) {
+      afficherToast(
+        erreur?.message ?? "La commande n'a pas pu être transmise au Chef.",
+      );
     }
   }
 
   /**
-   * Cas « aucun convive » : le serveur constate la table vide et supprime
-   * la commande de la file, puis libère la table du plan de salle.
+   * Cas « aucun convive » : le serveur constate la table vide et refuse la
+   * commande (SERVER → REJECTED), puis revient au plan de salle.
    */
-  function supprimerCommandeSansClient() {
+  async function supprimerCommandeSansClient() {
     if (!commandeService) return;
 
     if (presenceConfirmee) {
@@ -366,27 +382,27 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
       return;
     }
 
-    const suivante = prochaineCommandeAValider(commandeService.id);
+    if (!estServeur || !tokenPersonnel) {
+      afficherToast('Connectez-vous en serveur pour gérer les commandes.');
+      return;
+    }
 
-    setCommandes((courant) =>
-      courant.filter((commande) => commande.id !== commandeService.id),
-    );
-    setPriorites((courant) =>
-      courant.filter(
-        (priorite) => priorite.numero !== commandeService.numero,
-      ),
-    );
-    afficherToast(
-      `Commande ${commandeService.id} supprimée — Table ${commandeService.numero} sans convives, table libérée.`,
-    );
-
-    if (suivante) {
-      setCommandeActiveId(suivante.id);
-      window.scrollTo({ top: 0 });
-    } else {
+    try {
+      await changerStatutCommandeApi(
+        commandeService.id,
+        { statut: 'REJECTED', motif: 'Convives absents' },
+        tokenPersonnel,
+      );
+      afficherToast(
+        `Commande ${commandeService.id} supprimée — Table ${commandeService.numero} sans convives, table libérée.`,
+      );
       setSousEcranService(null);
       setOngletService('plan');
-      window.scrollTo({ top: 0 });
+      await chargerSalle();
+    } catch (erreur) {
+      afficherToast(
+        erreur?.message ?? "La commande n'a pas pu être supprimée.",
+      );
     }
   }
 
@@ -467,7 +483,8 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
     );
   }
 
-  function validerAjustements() {
+  /** Enregistre les lignes ajustées (PUT) puis transmet la commande à la cuisine. */
+  async function validerAjustements() {
     if (!commandeService) return;
 
     if (commandeService.articles.length === 0) {
@@ -477,43 +494,47 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
       return;
     }
 
-    const suivante = prochaineCommandeAValider(commandeService.id);
+    if (!estServeur || !tokenPersonnel) {
+      afficherToast('Connectez-vous en serveur pour ajuster une commande.');
+      return;
+    }
 
-    setCommandes((courant) =>
-      courant.map((commande) =>
-        commande.id === commandeService.id
-          ? { ...commande, statut: 'ajustee' }
-          : commande,
-      ),
-    );
-    setPriorites((courant) =>
-      courant.map((priorite) =>
-        priorite.numero === commandeService.numero
-          ? {
-              ...priorite,
-              statut: STATUTS_SERVICE.EN_CUISINE,
-              badge: 'Ajustée',
-              detail: 'Commande ajustée · renvoyée en cuisine',
-              icone: 'sync_alt',
-              action: null,
-            }
-          : priorite,
-      ),
-    );
-    setSousEcranService(null);
-    setOngletService('commandes');
-    setModeAjustement('ajuster');
-    afficherToast(
-      `Commande ${commandeService.id} ajustée et renvoyée en cuisine.`,
-    );
+    try {
+      const items = commandeService.articles.map((article) => ({
+        dishId: article.platId,
+        optionIds: article.optionIds ?? [],
+        accompanimentIds: article.accompanimentIds ?? [],
+        quantity: article.quantite,
+        notes: article.notes ?? '',
+      }));
 
-    if (suivante) {
-      setCommandeActiveId(suivante.id);
-      window.scrollTo({ top: 0 });
+      await modifierCommandeApi(
+        commandeService.id,
+        { notes: commandeService.note ?? '', items },
+        tokenPersonnel,
+      );
+      await changerStatutCommandeApi(
+        commandeService.id,
+        { statut: 'SENT_TO_KITCHEN' },
+        tokenPersonnel,
+      );
+
+      setSousEcranService(null);
+      setOngletService('commandes');
+      setModeAjustement('ajuster');
+      afficherToast(
+        `Commande ${commandeService.id} ajustée et renvoyée en cuisine.`,
+      );
+      await chargerSalle();
+    } catch (erreur) {
+      afficherToast(
+        erreur?.message ?? "Les ajustements n'ont pas pu être enregistrés.",
+      );
     }
   }
 
-  function refuserCommande() {
+  /** Refuse la commande ouverte (SERVER → REJECTED, motif obligatoire). */
+  async function refuserCommande() {
     if (!commandeService) return;
 
     if (!motifRefus) {
@@ -521,41 +542,34 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
       return;
     }
 
-    const motif = getMotifRefusById(motifRefus);
-    const suivante = prochaineCommandeAValider(commandeService.id);
-
-    setCommandes((courant) =>
-      courant.map((commande) =>
-        commande.id === commandeService.id
-          ? {
-              ...commande,
-              statut: 'refusee',
-              motifRefus: motif?.libelle ?? 'Motif non précisé',
-              detailsRefus,
-            }
-          : commande,
-      ),
-    );
-    setPriorites((courant) =>
-      courant.filter(
-        (priorite) => priorite.numero !== commandeService.numero,
-      ),
-    );
-    setSousEcranService(null);
-    setModeAjustement('ajuster');
-
-    if (suivante) {
-      setCommandeActiveId(suivante.id);
-      setOngletService('commandes');
-    } else {
-      setOngletService('plan');
+    if (!estServeur || !tokenPersonnel) {
+      afficherToast('Connectez-vous en serveur pour refuser une commande.');
+      return;
     }
 
-    afficherToast(
-      `Commande ${commandeService.id} refusée${
-        motif ? ` — ${motif.libelle}` : ''
-      }. Le client est notifié.`,
-    );
+    const motif = getMotifRefusById(motifRefus);
+    const raison = detailsRefus.trim() || motif?.libelle || 'Motif non précisé';
+
+    try {
+      await changerStatutCommandeApi(
+        commandeService.id,
+        { statut: 'REJECTED', motif: raison },
+        tokenPersonnel,
+      );
+      setSousEcranService(null);
+      setOngletService('commandes');
+      setModeAjustement('ajuster');
+      afficherToast(
+        `Commande ${commandeService.id} refusée${
+          motif ? ` — ${motif.libelle}` : ''
+        }. Le client est notifié.`,
+      );
+      await chargerSalle();
+    } catch (erreur) {
+      afficherToast(
+        erreur?.message ?? "Le refus n'a pas pu être enregistré.",
+      );
+    }
   }
 
   function changerMoyenPaiement(id) {
@@ -576,9 +590,12 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
     setDetailEncaissement((courant) => !courant);
   }
 
+  /**
+   * Encaisse la table ouverte. Branché sur l'API réelle au ticket DDP-61
+   * (`POST /api/staff/sessions/{id}/payment`).
+   */
   function confirmerEncaissement() {
     if (!encaissementService) return;
-
     const montant = Number(montantRecu) || 0;
     if (
       moyenPaiement === 'especes' &&
@@ -589,28 +606,7 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
       return;
     }
 
-    const restantes = tablesEncaissement.filter(
-      (encaissement) => encaissement.id !== encaissementService.id,
-    );
-    const suivante = restantes[0] ?? null;
-
-    setTablesEncaissement(restantes);
-    setPriorites((courant) =>
-      restantes.some(
-        (encaissement) => encaissement.numero === encaissementService.numero,
-      )
-        ? courant
-        : courant.filter(
-            (priorite) => priorite.numero !== encaissementService.numero,
-          ),
-    );
-    setSousEcranService(null);
-    setOngletService('encaissements');
-    setEncaissementActifId(suivante?.id ?? null);
-    reinitialiserPaiement();
-    afficherToast(
-      `Table ${encaissementService.numero} — encaissement confirmé, table libérée.`,
-    );
+    afficherToast("L'encaissement réel sera branché au ticket DDP-61.");
   }
 
   return {
