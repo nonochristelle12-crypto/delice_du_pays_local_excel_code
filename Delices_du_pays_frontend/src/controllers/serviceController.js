@@ -19,6 +19,7 @@ import {
   listerSessionsStaffApi,
   listerTablesPubliquesApi,
   modifierCommandeApi,
+  validerPaiementSessionApi,
   verifierPresenceCommandeApi,
 } from '../models/serviceModel';
 import {
@@ -591,10 +592,11 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
   }
 
   /**
-   * Encaisse la table ouverte. Branché sur l'API réelle au ticket DDP-61
-   * (`POST /api/staff/sessions/{id}/payment`).
+   * Encaisse la table ouverte : le paiement est enregistré côté serveur
+   * (`POST /api/staff/sessions/{id}/payment`) et la session passe en CLOSED,
+   * ce qui libère la table. Le rendu de monnaie reste calculé à l'écran.
    */
-  function confirmerEncaissement() {
+  async function confirmerEncaissement() {
     if (!encaissementService) return;
     const montant = Number(montantRecu) || 0;
     if (
@@ -606,7 +608,32 @@ export function useServiceController({ afficherToast, sessionPersonnel }) {
       return;
     }
 
-    afficherToast("L'encaissement réel sera branché au ticket DDP-61.");
+    if (!estServeur || !tokenPersonnel) {
+      afficherToast('Connectez-vous en serveur pour encaisser une table.');
+      return;
+    }
+
+    try {
+      await validerPaiementSessionApi(encaissementService.id, tokenPersonnel);
+      afficherToast(
+        `Table ${encaissementService.numero} encaissée — table libérée.`,
+      );
+      reinitialiserPaiement();
+      await chargerSalle();
+    } catch (erreur) {
+      if (erreur?.statut === 409) {
+        afficherToast(
+          `Table ${encaissementService.numero} — addition déjà encaissée.`,
+        );
+        reinitialiserPaiement();
+        await chargerSalle();
+        return;
+      }
+
+      afficherToast(
+        erreur?.message ?? "L'encaissement n'a pas pu être enregistré.",
+      );
+    }
   }
 
   return {
